@@ -1,0 +1,131 @@
+---
+title: "Semantic Page Structure for StrataKit Interfaces"
+description: "Learn how to structure StrataKit pages with correct HTML landmarks, heading hierarchy, metadata, and skip links for accessible, predictable UIs."
+---
+
+Each screen in your interface will combine StrataKit components with product-specific elements. While layouts vary between products, every page must be consistent, predictable, and built on correct semantic HTML. This guide covers the required structural conventions — from document metadata to ARIA landmarks — that StrataKit expects all consuming applications to follow.
+
+## Metadata
+
+### Page language
+
+Place a `lang` attribute on the `<html>` element to declare the predominant language of the page. The value `en` designates English.
+
+```html
+<html lang="en"></html>
+```
+
+This attribute assists page translation tools and enables screen reader software to select an appropriate synthetic voice for the content.
+
+### Page title
+
+Every page must include a `<title>` element that identifies both the current page and the application it belongs to. Use a separator such as a dash or colon between the two parts.
+
+```html
+<title>{pageInfo} - {appName}</title>
+```
+
+The title must be unique among pages in your application and suitably descriptive — think of it as a label for the page. It is announced by screen readers on page load and is how browser tabs are differentiated visually.
+
+<Note>
+  If yours is a single-page application, update the title whenever the route changes. Supplement the title change with an [ARIA live region](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live) to ensure screen readers announce the new title. Some router libraries, such as Next.js, handle route announcements automatically.
+</Note>
+
+### Favicon
+
+Include a favicon alongside your page title. The SVG format is recommended because it is resolution-independent.
+
+```html
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+```
+
+## Structure
+
+The semantic structure of your page — defined in HTML — must mirror the visual structure and hierarchy that users see on screen.
+
+### Landmarks
+
+Landmarks are the top-level regions of your interface. Everything in the page must belong to a landmark. Use them sparingly; they are large containers, not fine-grained wrappers.
+
+<CardGroup cols={2}>
+  <Card title="&lt;main&gt;" icon="house">
+    Used exactly once per page. Encapsulates the unique, primary content of the screen.
+  </Card>
+  <Card title="&lt;header&gt;" icon="rectangle-horizontal">
+    Used once at the start of the document. May contain a primary `<nav>` element.
+  </Card>
+  <Card title="&lt;nav&gt;" icon="map">
+    Multiple `<nav>` elements are permitted for different purposes — site navigation, pagination, tables of content. Each must have a unique `aria-label`.
+  </Card>
+  <Card title="role=&quot;search&quot;" icon="magnifying-glass">
+    Identifies the element containing the page's primary search functionality. Apply to a wrapper element, not the `<form>` element itself.
+  </Card>
+  <Card title="&lt;aside&gt;" icon="sidebar">
+    For complementary content and functionality, such as a layer tree that calibrates a primary model view.
+  </Card>
+  <Card title="&lt;footer&gt;" icon="grip-lines">
+    Used once at the end of the document. Typically contains company and product identification, and related links.
+  </Card>
+</CardGroup>
+
+#### Labelling multiple `<nav>` elements
+
+When more than one `<nav>` landmark appears on a page, each must carry a unique `aria-label` so screen reader users can distinguish them when navigating by landmark.
+
+```html
+<nav aria-label="Site navigation">...</nav>
+<nav aria-label="Table of contents">...</nav>
+<nav aria-label="Pagination">...</nav>
+```
+
+#### Placing the search role correctly
+
+Apply `role="search"` to a container element that wraps the search `<form>`, not to the `<form>` itself.
+
+```html
+<!-- Correct -->
+<div role="search">
+  <form>...</form>
+</div>
+
+<!-- Incorrect -->
+<form role="search">...</form>
+```
+
+### Headings
+
+If landmarks represent continents, headings define the countries within them — subdivisions of each landmark region. HTML provides heading elements from `<h1>` to `<h6>`, numbered according to section depth.
+
+```html
+<h1>Application name</h1>
+  <h2>Primary section</h2>
+    <h3>Subsection</h3>
+    <h3>Another subsection</h3>
+  <h2>Second primary section</h2>
+```
+
+<Warning>
+  Not all large or bold text should use heading semantics. A heading must genuinely introduce a section of thematically distinct content. Using headings purely for visual sizing breaks the document outline relied upon by screen reader users.
+</Warning>
+
+### Skip link
+
+A skip link lets keyboard users bypass repeated header and navigation content to reach the main content of the page directly. It is an accessibility requirement under [WCAG 2.4.1 Bypass Blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html).
+
+Skip links are typically hidden until focused by keyboard — they are neither needed by nor visible to mouse users.
+
+Point the skip link's `href` to the `<main>` element's fragment identifier. Add `tabindex="-1"` to the target so keyboard focus follows the link correctly.
+
+```html
+<a href="#main">skip to content</a>
+
+<!-- page header and navigation here -->
+
+<main id="main" tabindex="-1">
+  <!-- primary page content -->
+</main>
+```
+
+<Tip>
+  If you are using iTwinUI, the [SkipToContentLink component](https://itwinui.bentley.com/docs/skiptocontentlink) provides a ready-made skip link implementation.
+</Tip>

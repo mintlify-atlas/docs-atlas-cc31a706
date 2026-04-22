@@ -1,0 +1,74 @@
+---
+title: "Icon — @stratakit/foundations SVG Icon Component"
+description: "Icon from @stratakit/foundations renders SVG icons with sizing tokens, fill inheritance, a non-HTTP sprite-sheet fallback, and accessibility props."
+---
+
+`Icon` from `@stratakit/foundations` is the primitive SVG icon renderer that the entire StrataKit design system is built on. It renders an `<svg>` element using a `<use>` reference to a symbol inside an external `.svg` file. For HTTP/HTTPS URLs the browser's native SVG sprite mechanism is used directly. For non-HTTP URLs (such as those emitted by certain bundlers), the component fetches the SVG, extracts its `<symbol>` elements, stores them in the hidden inline sprite sheet created by `Root`, and rewrites the reference to a same-document fragment—so the icon still renders correctly. The `Icon` exported from `@stratakit/mui` is the same component re-exported directly from this package.
+
+## Usage
+
+### Basic usage with `@stratakit/icons`
+
+```tsx
+import { Icon } from "@stratakit/foundations";
+import svgArrow from "@stratakit/icons/arrow-down.svg";
+
+<Icon href={svgArrow} />
+```
+
+### Selecting the large symbol variant
+
+Each icon in `@stratakit/icons` contains two symbols: `#icon` (16 px, default) and `#icon-large` (24 px). Append the hash to request a specific variant:
+
+```tsx
+import { Icon } from "@stratakit/foundations";
+import svgArrow from "@stratakit/icons/arrow-down.svg";
+
+<Icon href={`${svgArrow}#icon-large`} size="large" />
+```
+
+### Using a custom inline SVG
+
+The underlying `<svg>` element can be replaced entirely via the `render` prop (inherited from Ariakit's `Role` primitive):
+
+```tsx
+import { Icon } from "@stratakit/foundations";
+
+<Icon render={<svg><path d="…" fill="currentColor" /></svg>} />
+```
+
+### Accessible icon
+
+By default the icon is decorative (`aria-hidden="true"`). Provide `alt` to make it semantically meaningful:
+
+```tsx
+import { Icon } from "@stratakit/foundations";
+import svgInfo from "@stratakit/icons/info.svg";
+
+<Icon href={svgInfo} alt="More information" />
+```
+
+## Props
+
+<ParamField path="href" type="string">
+  URL of the `.svg` file to render, typically an import from `@stratakit/icons`. An optional hash selects a specific `<symbol>` within the SVG (e.g. `#icon` or `#icon-large`). When no hash is present, `#icon` is appended automatically.
+
+  - **HTTP/HTTPS URLs**: the browser's native `<use href="…">` is used; no JavaScript fetch is required.
+  - **Other URLs**: the SVG is fetched via `fetch()`, its symbols are stored in the sprite sheet managed by `Root`, and the `<use>` reference is rewritten to a same-document `#…` fragment. The fetched HTML is passed through `unstable_htmlSanitizer` (if configured on `Root`) before being inserted into the DOM.
+</ParamField>
+
+<ParamField path="size" type='"regular" | "large"'>
+  The physical size of the icon element. `"regular"` is 16 px and `"large"` is 24 px. This affects only the outer `<svg>` dimensions via a `data-_sk-size` attribute—the contents of the SVG symbol itself are not changed. Defaults to `"regular"`.
+</ParamField>
+
+<ParamField path="alt" type="string">
+  Alternative text for the icon. When provided, the `<svg>` receives `role="img"` and `aria-label` set to this value, making it visible and meaningful to screen readers. When omitted, the icon is hidden from the accessibility tree with `aria-hidden="true"`.
+</ParamField>
+
+The component also accepts all standard `SVGProps<SVGSVGElement>` attributes (e.g. `className`, `style`) which are forwarded to the underlying `<svg>` element. `children` is explicitly excluded from the props.
+
+## Relationship to `@stratakit/mui`'s `Icon`
+
+The `Icon` exported from `@stratakit/mui` is the **same component** as the one exported from `@stratakit/foundations`—it is a direct re-export. The `@stratakit/mui` package additionally provides a set of named icon components (`ChevronDownIcon`, `DismissIcon`, etc.) that pre-bind the `href` to a specific asset from `@stratakit/icons`. All of these named components internally delegate to this same `Icon` primitive.
+
+If you are using `@stratakit/mui`, prefer importing `Icon` from `@stratakit/mui` to keep your imports consistent with the rest of the MUI integration. If you are using `@stratakit/foundations` standalone (without MUI), import directly from `@stratakit/foundations`.

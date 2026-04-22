@@ -1,97 +1,73 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "StrataKit: Design System for Infrastructure Apps"
+description: "StrataKit is Bentley's design system — a MUI theme, design tokens, SVG icons, and React components for construction and infrastructure software."
 ---
 
-## Setting up
+StrataKit is Bentley's flagship design system — the successor to iTwinUI — built for teams developing complex construction and infrastructure applications. It ships as a set of focused npm packages: a MUI theme, design tokens via CSS custom properties, an SVG icon library with over 1000 icons, and specialized React component structures for advanced UI patterns like trees, tables, and navigation rails.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/getting-started/quickstart">
+    Install StrataKit and have a working React app in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Components" icon="puzzle-piece" href="/components/overview">
+    Browse MUI components styled with StrataKit and specialized structures
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Foundations" icon="layer-group" href="/foundations/overview">
+    Explore design tokens, color system, and the Root component
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Icons" icon="icons" href="/foundations/icons">
+    Over 1000 SVG icons optimized for multiple sizes
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How StrataKit is organized
 
-Everything you need to create world-class documentation.
+StrataKit's name comes from _strata_ — the layered rock formations — reflecting its layered architecture. Each layer builds on the one beneath it.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="@stratakit/mui" icon="palette" href="/reference/mui/overview">
+    The primary package. Wraps MUI with StrataKit's theme, fonts, and icon defaults
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="@stratakit/foundations" icon="cube" href="/reference/foundations/overview">
+    CSS reset, design tokens, and the Root and Icon base components
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="@stratakit/structures" icon="sitemap" href="/reference/structures/overview">
+    Complex specialized components: Table, Tabs, Tree, NavigationRail, Dialog
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="@stratakit/icons" icon="image" href="/reference/icons/overview">
+    Standalone SVG icon library with multi-resolution symbol support
   </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Get started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install packages">
+    Install the primary package and icons library from npm.
+
+    ```bash
+    npm add @stratakit/mui @stratakit/icons
+    ```
+  </Step>
+  <Step title="Configure your bundler">
+    Ensure your bundler does not inline `.svg` files so StrataKit icons work correctly as external resources. See the [bundler configuration guide](/guides/bundler-configuration).
+  </Step>
+  <Step title="Wrap your app with Root">
+    Add the `Root` component at your application's entrypoint to apply StrataKit's theme globally.
+
+    ```tsx
+    import { Root } from "@stratakit/mui";
+
+    export function App() {
+      return <Root colorScheme="light">{/* Your app */}</Root>;
+    }
+    ```
+  </Step>
+  <Step title="Use MUI components">
+    All `@mui/material` components are now automatically themed with StrataKit's visual language. No further configuration needed.
+  </Step>
+</Steps>
+
+<Note>
+  StrataKit packages are published as `0.X` versions. Breaking changes only occur in minor version bumps, so it is safe to use the `^` caret syntax in your `package.json`.
+</Note>

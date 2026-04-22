@@ -1,0 +1,265 @@
+---
+title: "Tree — Expandable Hierarchical Data Component"
+description: "Display collapsible tree structures with a flat item list, ARIA level and position attributes, selection state, icons, and inline or overflow actions."
+---
+
+`Tree` is a compound component namespace implementing the WAI-ARIA tree pattern. Items are rendered as a flat list inside `Tree.Root` — the hierarchical structure is communicated to assistive technologies through `aria-level`, `aria-posinset`, and `aria-setsize` attributes rather than through DOM nesting. This approach keeps the DOM shallow and performant even for large trees. Each `Tree.Item` can be expandable, selectable, or both, and supports icons, secondary descriptions, inline action buttons, and overflow action menus. Keyboard navigation is handled automatically via a composite widget.
+
+## Installation
+
+<CodeGroup>
+```bash npm
+npm add @stratakit/structures
+```
+```bash yarn
+yarn add @stratakit/structures
+```
+```bash pnpm
+pnpm add @stratakit/structures
+```
+</CodeGroup>
+
+## Exported members
+
+| Name | Description |
+|---|---|
+| `Tree.Root` | The root container with `role="tree"` and composite keyboard navigation. |
+| `Tree.Item` | A single tree item (treeitem) with label, icon, expand/select state, and actions. |
+| `Tree.ItemAction` | A secondary action button for a `Tree.Item`, used in the `actions` or `inlineActions` props. |
+
+## Tree.Root
+
+The root container for the tree. Renders a `<div role="tree">` with vertical composite keyboard navigation enabled (arrow keys move between items).
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the root element.
+</ParamField>
+
+<ParamField path="style" type="React.CSSProperties">
+  Inline styles applied to the root element.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  A flat list of `Tree.Item` components representing the full tree hierarchy.
+</ParamField>
+
+## Tree.Item
+
+A single node in the tree. Manages its own expand/collapse and selection state via controlled props. Items are placed as direct children of `Tree.Root` in the order they would appear in the expanded tree.
+
+### Props
+
+<ParamField path="aria-level" type="number" required>
+  The nesting level of this item. Root-level items have `aria-level={1}`, their children `aria-level={2}`, and so on.
+</ParamField>
+
+<ParamField path="aria-posinset" type="number" required>
+  The 1-based position of this item within its siblings at the same level.
+</ParamField>
+
+<ParamField path="aria-setsize" type="number" required>
+  The total number of items in this item's sibling set at the same level.
+</ParamField>
+
+<ParamField path="label" type="React.ReactNode">
+  The primary label text displayed for the tree item.
+</ParamField>
+
+<ParamField path="description" type="React.ReactNode">
+  A secondary line of text with additional information about the item, displayed below the label.
+</ParamField>
+
+<ParamField path="icon" type="string | React.JSX.Element">
+  An icon displayed before the label. Can be a URL string pointing to an SVG from `@stratakit/icons`, or a JSX element. When `error` is set, this is automatically replaced by a status icon. Do not use together with `unstable_decorations`.
+</ParamField>
+
+<ParamField path="unstable_decorations" type="React.ReactNode">
+  An alternative to `icon` for displaying multiple icons or custom decorations before the label. Do not use together with `icon`. This prop is experimental.
+</ParamField>
+
+<ParamField path="expanded" type="boolean">
+  Whether this item is currently expanded. When `undefined` (the default), the item is treated as a leaf node and no expander control is shown. Pass `true` or `false` to make the item a parent node.
+</ParamField>
+
+<ParamField path="onExpandedChange" type="(expanded: boolean) => void">
+  Callback fired when the user expands or collapses the item. Should be used together with `expanded`.
+</ParamField>
+
+<ParamField path="selected" type="boolean">
+  Whether this item is currently selected. When `undefined` (the default), the item is not selectable. Pass `true` or `false` to enable selection.
+</ParamField>
+
+<ParamField path="onSelectedChange" type="(selected: boolean) => void">
+  Callback fired when the user selects or deselects the item. Should be used together with `selected`.
+</ParamField>
+
+<ParamField path="inlineActions" type="React.ReactNode[]">
+  Up to two `Tree.ItemAction` components displayed as icon buttons in a toolbar on the right side of the item. Normally hidden until the item is hovered or focused. When `error` is set, they become always visible. This prop is experimental.
+</ParamField>
+
+<ParamField path="actions" type="React.ReactNode[]">
+  An array of `Tree.ItemAction` components displayed in an overflow dropdown menu (accessible via a "More" icon button). This prop is experimental.
+</ParamField>
+
+<ParamField path="error" type="boolean | string">
+  Marks the item as being in an error state. A status icon is shown in place of the `icon`. When a string, it is treated as the `id` of an associated error message element (wired via `aria-describedby`). Defaults to `false`.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the treeitem element.
+</ParamField>
+
+## Tree.ItemAction
+
+A secondary action for a `Tree.Item`. Passes to either `inlineActions` (shown as an icon button) or `actions` (shown in the overflow dropdown menu). The same component adapts its rendering based on context.
+
+### Props
+
+<ParamField path="label" type="string" required>
+  The accessible label for the action. Displayed as a tooltip when rendered as an icon button, or as the menu item label when rendered in the dropdown.
+</ParamField>
+
+<ParamField path="icon" type="string | React.JSX.Element">
+  The icon for the action. Required when the action is rendered as an icon button (i.e. in `inlineActions`). Can be a URL string from `@stratakit/icons` or a JSX element.
+</ParamField>
+
+<ParamField path="visible" type="boolean">
+  Controls visibility of the action when displayed as an icon button. `true` makes it always visible; `false` hides it (but it still occupies space). By default, the action is visible only on hover/focus, or always when the item has an `error`.
+</ParamField>
+
+<ParamField path="dot" type="string">
+  A small indicator dot in the corner of the action button. The string value is used as the button's accessible description.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  When `true`, the action is disabled.
+</ParamField>
+
+<ParamField path="onClick" type="React.MouseEventHandler<HTMLButtonElement>">
+  Click handler for the action.
+</ParamField>
+
+## Keyboard navigation
+
+`Tree.Root` uses a composite widget pattern. The following keyboard interactions are supported:
+
+| Key | Behavior |
+|---|---|
+| `ArrowDown` / `ArrowUp` | Move focus between tree items. |
+| `ArrowRight` | Expand the focused item (if it has `expanded` prop set). |
+| `ArrowLeft` | Collapse the focused item. |
+| `Enter` / `Space` | Activate the item (triggers click). |
+
+## Usage examples
+
+### Basic tree with expand/collapse
+
+```tsx
+import { useState } from "react";
+import { Tree } from "@stratakit/structures";
+
+function MyTree() {
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <Tree.Root>
+      <Tree.Item
+        label="Buildings"
+        aria-level={1}
+        aria-posinset={1}
+        aria-setsize={1}
+        expanded={expanded}
+        onExpandedChange={setExpanded}
+      />
+      {expanded && (
+        <>
+          <Tree.Item
+            label="Tower A"
+            aria-level={2}
+            aria-posinset={1}
+            aria-setsize={2}
+          />
+          <Tree.Item
+            label="Tower B"
+            aria-level={2}
+            aria-posinset={2}
+            aria-setsize={2}
+          />
+        </>
+      )}
+    </Tree.Root>
+  );
+}
+```
+
+### Tree with selection and icons
+
+```tsx
+import { useState } from "react";
+import { Tree } from "@stratakit/structures";
+import svgFolder from "@stratakit/icons/folder.svg";
+import svgFile from "@stratakit/icons/document.svg";
+
+function SelectableTree() {
+  const [selected, setSelected] = useState<string | null>(null);
+
+  return (
+    <Tree.Root>
+      <Tree.Item
+        label="Assets"
+        icon={svgFolder}
+        aria-level={1}
+        aria-posinset={1}
+        aria-setsize={1}
+        expanded={true}
+        onExpandedChange={() => {}}
+      />
+      <Tree.Item
+        label="foundation.svg"
+        icon={svgFile}
+        aria-level={2}
+        aria-posinset={1}
+        aria-setsize={2}
+        selected={selected === "foundation"}
+        onSelectedChange={() => setSelected("foundation")}
+      />
+      <Tree.Item
+        label="structure.png"
+        icon={svgFile}
+        aria-level={2}
+        aria-posinset={2}
+        aria-setsize={2}
+        selected={selected === "structure"}
+        onSelectedChange={() => setSelected("structure")}
+      />
+    </Tree.Root>
+  );
+}
+```
+
+### Tree item with inline and overflow actions
+
+```tsx
+import { Tree } from "@stratakit/structures";
+import svgEdit from "@stratakit/icons/edit.svg";
+import svgDelete from "@stratakit/icons/delete.svg";
+import svgShare from "@stratakit/icons/share.svg";
+
+<Tree.Root>
+  <Tree.Item
+    label="Foundation Model"
+    aria-level={1}
+    aria-posinset={1}
+    aria-setsize={1}
+    inlineActions={[
+      <Tree.ItemAction key="edit" label="Edit" icon={svgEdit} />,
+    ]}
+    actions={[
+      <Tree.ItemAction key="delete" label="Delete" icon={svgDelete} />,
+      <Tree.ItemAction key="share" label="Share" icon={svgShare} />,
+    ]}
+  />
+</Tree.Root>
+```

@@ -1,0 +1,105 @@
+---
+title: "Importing and Rendering @stratakit/icons SVGs"
+description: "Obtain icon URLs via static import or import.meta.url, render with the Icon component or SVG use element, and select symbol sizes using hash fragments."
+---
+
+Icons from `@stratakit/icons` are standalone `.svg` files that must be loaded as external HTTP resources. Your application gets a URL to the icon file, then passes that URL to either the `Icon` component or a raw SVG `<use>` element. There are two ways to obtain the icon URL — a static import and a `URL` constructor using `import.meta.url` — each suited to different bundler environments. Once you have the URL, you can optionally append a hash fragment to select a specific symbol size.
+
+## Basic usage flow
+
+<Steps>
+
+### Get the icon URL
+
+Import the icon file to receive its resolved URL. Choose the import method that matches your build tool.
+
+<Tabs>
+  <Tab title="Static import">
+    Supported by most build tools (Vite, Rsbuild, webpack). The bundler resolves the import to a hashed asset URL at build time:
+
+    ```tsx
+    import svgPlaceholder from "@stratakit/icons/placeholder.svg";
+    ```
+  </Tab>
+  <Tab title="import.meta.url">
+    Uses the browser-native `URL` constructor. Works well in browser environments but may need additional plugin support in some build tools (see the esbuild note in the [overview](/reference/icons/overview)):
+
+    ```tsx
+    const svgPlaceholder = new URL(
+      "@stratakit/icons/placeholder.svg",
+      import.meta.url
+    ).href;
+    ```
+  </Tab>
+</Tabs>
+
+### Pass the URL to the Icon component
+
+Pass the resolved URL to the `Icon` component from `@stratakit/mui` or `@stratakit/foundations` via the `href` prop:
+
+```tsx
+import { Icon } from "@stratakit/mui";
+
+<Icon href={svgPlaceholder} />
+```
+
+### (Optional) Select a symbol size
+
+Append a hash fragment to the URL to select a specific `<symbol>` from the SVG:
+
+```tsx
+{/* Standard size */}
+<Icon href={`${svgPlaceholder}#icon`} />
+
+{/* Large size with more detail */}
+<Icon href={`${svgPlaceholder}#icon-large`} size="large" />
+```
+
+</Steps>
+
+## Using icons directly with SVG `<use>`
+
+If you are not using the `Icon` component, you can reference the icon symbol directly in plain SVG markup using the `<use>` element. This approach gives you full control over the SVG element's attributes:
+
+```tsx
+{/* Standard size */}
+<svg>
+  <use href={`${svgPlaceholder}#icon`} />
+</svg>
+
+{/* Large size */}
+<svg>
+  <use href={`${svgPlaceholder}#icon-large`} />
+</svg>
+```
+
+The `href` attribute of `<use>` must point to an external HTTP URL — cross-document `<use>` references are subject to browser same-origin policies and do not work with inlined Data URIs in all browsers.
+
+## Symbol sizes
+
+Each icon SVG contains two `<symbol>` elements identified by their `id`:
+
+| Hash | Symbol | Intended use |
+|---|---|---|
+| `#icon` | `icon` | Standard compact size, suitable for most UI contexts. |
+| `#icon-large` | `icon-large` | Larger display with more visual detail. Pair with `size="large"` on the `Icon` component. |
+
+When no hash is appended, the icon renders using the browser's default SVG behavior (the entire SVG viewport).
+
+## Data URI and non-HTTP fallback
+
+When an icon URL is not an HTTP resource (e.g. a `file://` path or a Data URI), cross-document `<use>` references will not work natively in all browsers. `@stratakit/icons` handles this on a best-effort basis using client-side JavaScript to inline the symbol at runtime. For production use, always configure your bundler to emit `.svg` files as hashed external assets served over HTTP. See the [bundler configuration section](/reference/icons/overview#bundler-configuration) in the overview.
+
+## Full example
+
+```tsx
+import { Icon } from "@stratakit/foundations";
+import svgPlaceholder from "@stratakit/icons/placeholder.svg";
+import svgFolder from "@stratakit/icons/folder.svg";
+
+function FileTreeIcon({ type }: { type: "file" | "folder" }) {
+  const href = type === "folder" ? svgFolder : svgPlaceholder;
+
+  return <Icon href={`${href}#icon`} />;
+}
+```

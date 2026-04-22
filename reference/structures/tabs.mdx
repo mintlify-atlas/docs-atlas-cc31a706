@@ -1,0 +1,201 @@
+---
+title: "Tabs — FLIP-Animated Accessible Tab Strip"
+description: "Switch between content panels with a FLIP-animated active indicator, controlled or uncontrolled selection state, and neutral or accent visual tone."
+---
+
+`Tabs` is a compound component namespace that implements the WAI-ARIA tabs pattern. It combines a provider that manages selection state, a tab list containing individual tab buttons, and content panels that appear when their associated tab is active. The active tab is indicated by an animated stripe that uses the FLIP technique for a smooth transition when switching tabs — with automatic respect for the user's `prefers-reduced-motion` setting. `Tabs` is intended for switching smaller views within an existing page; it is not a navigation component.
+
+## Installation
+
+<CodeGroup>
+```bash npm
+npm add @stratakit/structures
+```
+```bash yarn
+yarn add @stratakit/structures
+```
+```bash pnpm
+pnpm add @stratakit/structures
+```
+</CodeGroup>
+
+## Exported members
+
+| Name | Description |
+|---|---|
+| `Tabs.Provider` | State provider that manages the selected tab. Wrap all other `Tabs.*` components inside it. |
+| `Tabs.TabList` | Container for the tab buttons. |
+| `Tabs.Tab` | An individual tab button. |
+| `Tabs.TabPanel` | The content panel shown when a tab is selected. |
+
+## Tabs.Provider
+
+Manages the selected tab state. All other `Tabs.*` components must be rendered as descendants of `Tabs.Provider`.
+
+### Props
+
+<ParamField path="defaultSelectedId" type="string">
+  The `id` of the tab that is selected on initial render. Use this for uncontrolled usage. When not provided, no tab is selected by default.
+</ParamField>
+
+<ParamField path="selectedId" type="string | null">
+  The `id` of the currently selected tab. Use together with `setSelectedId` for controlled usage.
+</ParamField>
+
+<ParamField path="setSelectedId" type="(id: string | null | undefined) => void">
+  Callback fired when the selected tab changes. Use together with `selectedId` for controlled usage.
+</ParamField>
+
+<ParamField path="selectOnMove" type="boolean" default="false">
+  When `true`, moving focus with arrow keys immediately selects the focused tab. When `false` (the default), focus and selection are independent — pressing Enter or Space selects the focused tab.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Must contain `Tabs.TabList` and one or more `Tabs.TabPanel` components.
+</ParamField>
+
+## Tabs.TabList
+
+A container for `Tabs.Tab` buttons. Renders a focusable tab list with keyboard navigation.
+
+### Props
+
+<ParamField path="tone" type='"neutral" | "accent"' default='"neutral"'>
+  Controls the visual tone of the tab strip. `"neutral"` uses the default surface tone; `"accent"` uses the primary accent color for the active indicator stripe.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the tab list element.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Should contain one or more `Tabs.Tab` components.
+</ParamField>
+
+## Tabs.Tab
+
+An individual tab button inside a `Tabs.TabList`. Clicking it selects the corresponding `Tabs.TabPanel`. Tabs remain accessible when disabled.
+
+### Props
+
+<ParamField path="id" type="string" required>
+  A globally unique identifier for this tab. Must match the `tabId` prop of the corresponding `Tabs.TabPanel`. Also drives the `selectedId` state of `Tabs.Provider`.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  When `true`, the tab is visually disabled but remains keyboard-accessible (aria-disabled).
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the tab button.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  The label text of the tab. Optional leading/trailing `Icon` elements are supported as children.
+</ParamField>
+
+## Tabs.TabPanel
+
+The content region associated with a specific tab. It is shown when the corresponding `Tabs.Tab` is selected and hidden otherwise.
+
+### Props
+
+<ParamField path="tabId" type="string" required>
+  The `id` of the `Tabs.Tab` this panel is associated with. Must match exactly.
+</ParamField>
+
+<ParamField path="unmountOnHide" type="boolean">
+  When `true`, the panel's children are unmounted from the DOM when the panel is not visible. Defaults to keeping content in the DOM but hidden.
+</ParamField>
+
+<ParamField path="focusable" type="boolean">
+  When `true`, the panel element itself is focusable (adds `tabindex="0"`). Useful when the panel has no focusable children.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the panel element.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  The content to display when this panel is active.
+</ParamField>
+
+## Usage examples
+
+### Uncontrolled tabs
+
+The simplest usage — `defaultSelectedId` sets the initial active tab and `Tabs.Provider` manages the rest:
+
+```tsx
+import { Tabs } from "@stratakit/structures";
+
+<Tabs.Provider defaultSelectedId="overview">
+  <Tabs.TabList>
+    <Tabs.Tab id="overview">Overview</Tabs.Tab>
+    <Tabs.Tab id="properties">Properties</Tabs.Tab>
+    <Tabs.Tab id="history">History</Tabs.Tab>
+  </Tabs.TabList>
+
+  <Tabs.TabPanel tabId="overview">
+    <p>Overview content goes here.</p>
+  </Tabs.TabPanel>
+  <Tabs.TabPanel tabId="properties">
+    <p>Properties content goes here.</p>
+  </Tabs.TabPanel>
+  <Tabs.TabPanel tabId="history">
+    <p>History content goes here.</p>
+  </Tabs.TabPanel>
+</Tabs.Provider>
+```
+
+### Controlled tabs
+
+Use `selectedId` and `setSelectedId` together to control the selected tab from outside:
+
+```tsx
+import { useState } from "react";
+import { Tabs } from "@stratakit/structures";
+
+function MyTabs() {
+  const [selected, setSelected] = useState<string | null>("overview");
+
+  return (
+    <Tabs.Provider selectedId={selected} setSelectedId={setSelected}>
+      <Tabs.TabList tone="accent">
+        <Tabs.Tab id="overview">Overview</Tabs.Tab>
+        <Tabs.Tab id="properties">Properties</Tabs.Tab>
+      </Tabs.TabList>
+
+      <Tabs.TabPanel tabId="overview">Overview content</Tabs.TabPanel>
+      <Tabs.TabPanel tabId="properties">Properties content</Tabs.TabPanel>
+    </Tabs.Provider>
+  );
+}
+```
+
+### Tabs with icons
+
+Pass `Icon` elements as children of `Tabs.Tab` to add leading or trailing icons:
+
+```tsx
+import { Icon } from "@stratakit/foundations";
+import { Tabs } from "@stratakit/structures";
+import svgList from "@stratakit/icons/list.svg";
+import svgSettings from "@stratakit/icons/settings.svg";
+
+<Tabs.Provider defaultSelectedId="list">
+  <Tabs.TabList>
+    <Tabs.Tab id="list">
+      <Icon href={svgList} />
+      List
+    </Tabs.Tab>
+    <Tabs.Tab id="settings">
+      <Icon href={svgSettings} />
+      Settings
+    </Tabs.Tab>
+  </Tabs.TabList>
+
+  <Tabs.TabPanel tabId="list">List content</Tabs.TabPanel>
+  <Tabs.TabPanel tabId="settings">Settings content</Tabs.TabPanel>
+</Tabs.Provider>
+```

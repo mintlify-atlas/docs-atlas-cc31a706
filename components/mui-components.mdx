@@ -1,0 +1,134 @@
+---
+title: "Using MUI components with the StrataKit theme"
+description: "Every standard MUI component works automatically once Root is in place. StrataKit applies styling, typography, icon replacements, and accessibility changes."
+---
+
+Once you add the `Root` component from `@stratakit/mui` to your application, every MUI component rendered within it automatically inherits the StrataKit theme. You do not import styled wrappers or apply manual configuration — just use the standard `@mui/material` components as documented by MUI, and StrataKit handles the rest. The StrataKit docs on each component focus exclusively on what differs from stock MUI: modified props, removed props, new props, and behavioral or structural changes required by StrataKit's UX and accessibility standards.
+
+<Note>
+  StrataKit component docs are a companion to — not a replacement for — the [MUI documentation](https://mui.com/material-ui/all-components/). Consult MUI docs for the complete prop reference and all available component variants.
+</Note>
+
+## Setting up `Root`
+
+The `Root` component from `@stratakit/mui` is the entry point for the StrataKit MUI theme. Place it once at the top of your component tree.
+
+```tsx
+import { Root } from "@stratakit/mui";
+
+export default function App() {
+  return (
+    <Root>
+      {/* All MUI components here are automatically themed */}
+    </Root>
+  );
+}
+```
+
+Refer to the [quickstart guide](/quickstart) for full installation instructions including font self-hosting.
+
+## What the theme changes
+
+<Tabs>
+  <Tab title="Styling">
+    MUI component styles are overridden to match StrataKit's design tokens — spacing scale, color roles, border radii, elevation, and motion curves. You do not need to pass `sx` props or override styles to achieve StrataKit-compliant visuals.
+  </Tab>
+  <Tab title="Typography">
+    StrataKit replaces MUI's default Roboto font with `InterVariable`, the variable-weight build of [Inter](https://rsms.me/inter/). The font must be [self-hosted](/getting-started/fonts) — it is not loaded from a CDN automatically.
+  </Tab>
+  <Tab title="Icons">
+    MUI components that include icons (expand arrows, close buttons, checkbox marks, select indicators, etc.) have their default icons replaced with equivalents from `@stratakit/icons`. This keeps icon rendering consistent across all components without any extra configuration.
+  </Tab>
+  <Tab title="API adjustments">
+    Some MUI props are adjusted, restricted, or extended. For example, certain `color` prop values may be limited to the StrataKit palette, and new props may be added for StrataKit-specific behavior. These differences are documented per-component.
+  </Tab>
+  <Tab title="Structure and behavior">
+    The markup structure and keyboard interaction of certain components have been modified to meet StrataKit's ARIA and UX requirements. Affected components document these changes under the "StrataKit MUI modifications" section.
+  </Tab>
+</Tabs>
+
+## Using common components
+
+The examples below show how you use standard MUI components within a StrataKit application. Import from `@mui/material` exactly as you would in any MUI project.
+
+<CodeGroup>
+
+```tsx Button
+import Button from "@mui/material/Button";
+
+<Button variant="contained">Save changes</Button>
+<Button variant="outlined">Cancel</Button>
+<Button variant="text">Learn more</Button>
+```
+
+```tsx TextField
+import TextField from "@mui/material/TextField";
+
+<TextField label="Project name" />
+<TextField label="Description" multiline rows={4} />
+<TextField label="Search" type="search" />
+```
+
+```tsx Checkbox
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+
+<FormControlLabel
+  control={<Checkbox />}
+  label="Accept terms and conditions"
+/>
+```
+
+```tsx Select
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import InputLabel from "@mui/material/InputLabel";
+import FormControl from "@mui/material/FormControl";
+
+<FormControl>
+  <InputLabel>Status</InputLabel>
+  <Select label="Status">
+    <MenuItem value="active">Active</MenuItem>
+    <MenuItem value="draft">Draft</MenuItem>
+    <MenuItem value="archived">Archived</MenuItem>
+  </Select>
+</FormControl>
+```
+
+</CodeGroup>
+
+<Warning>
+  Do not import icons from `@mui/icons-material`. All component icons in StrataKit come from `@stratakit/icons`. Using `@mui/icons-material` produces icons that are visually inconsistent with the StrataKit design language and may conflict with theme overrides.
+</Warning>
+
+## Components covered by StrataKit guidance
+
+The following MUI components have StrataKit-specific implementation guidance. Where a component has theme-level modifications, those are documented in the "StrataKit MUI modifications" section of the component page.
+
+<CardGroup cols={3}>
+  <Card title="Accordion">Collapsible content sections.</Card>
+  <Card title="Alert">Feedback messages with severity levels.</Card>
+  <Card title="Avatar">User or entity image representation.</Card>
+  <Card title="Badge">Numeric or status indicators on elements.</Card>
+  <Card title="Button">Primary actions and secondary actions.</Card>
+  <Card title="Checkbox">Boolean or indeterminate selection.</Card>
+  <Card title="Chip">Tags, filters, and compact selections.</Card>
+  <Card title="Dialog">Modal overlays for focused tasks.</Card>
+  <Card title="Divider">Visual separation between content sections.</Card>
+  <Card title="IconButton">Icon-only action trigger.</Card>
+  <Card title="Link">Inline navigational text links.</Card>
+  <Card title="Menu">Contextual action lists triggered by a control.</Card>
+  <Card title="Pagination">Page navigation for large data sets.</Card>
+  <Card title="Select">Single or multi-option dropdown selection.</Card>
+  <Card title="Skeleton">Loading placeholder for content regions.</Card>
+  <Card title="Switch">Toggle between two states.</Card>
+  <Card title="Table">Tabular data display.</Card>
+  <Card title="Tabs">In-page view switching.</Card>
+  <Card title="TextField">Single-line and multiline text input.</Card>
+  <Card title="Tooltip">Contextual labels on hover or focus.</Card>
+  <Card title="Typography">Text rendering with semantic variants.</Card>
+</CardGroup>
+
+<Tip>
+  This list is not exhaustive. All other standard MUI components also work within the StrataKit theme — they simply do not have specific StrataKit guidance pages because the default MUI behavior and the theme changes are sufficient.
+</Tip>

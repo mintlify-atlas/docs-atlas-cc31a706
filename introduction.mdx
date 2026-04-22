@@ -1,0 +1,58 @@
+---
+title: "Introduction to StrataKit Design System"
+description: "StrataKit is Bentley's flagship design system built on MUI — design tokens, SVG icons, and specialized React components for infrastructure software."
+---
+
+StrataKit is Bentley's flagship design system — the successor to iTwinUI — built for teams developing complex construction and infrastructure applications. Named after the layered rock formations (_strata_), it is organized into independent but related layers: design tokens, icons, base components, and higher-level UI patterns.
+
+## What StrataKit provides
+
+StrataKit ships as a set of focused npm packages, each serving a distinct purpose:
+
+<CardGroup cols={2}>
+  <Card title="@stratakit/mui" icon="palette" href="/reference/mui/overview">
+    A complete MUI theme that applies StrataKit's visual language — typography, colors, icons, and accessibility — to every `@mui/material` component automatically.
+  </Card>
+  <Card title="@stratakit/foundations" icon="layer-group" href="/reference/foundations/overview">
+    CSS reset, design tokens as CSS custom properties (`--stratakit-*`), and the `Root` and `Icon` base components.
+  </Card>
+  <Card title="@stratakit/structures" icon="sitemap" href="/reference/structures/overview">
+    Specialized React components for complex UI patterns: `Table`, `Tabs`, `Tree`, `NavigationRail`, `Dialog`, `DropdownMenu`, and more.
+  </Card>
+  <Card title="@stratakit/icons" icon="icons" href="/reference/icons/overview">
+    Over 1000 SVG icons, each available as a standalone file with multi-resolution `<symbol>` elements for standard and large sizes.
+  </Card>
+</CardGroup>
+
+## Design principles
+
+**Accessibility first.** StrataKit's color tokens use the [Oklab color space](https://en.wikipedia.org/wiki/Oklab_color_space) for perceptually uniform contrast. Components are built with WCAG compliance in mind, with keyboard navigation and screen reader support throughout.
+
+**Layered architecture.** Each package builds on the one beneath it. `@stratakit/mui` depends on `@stratakit/foundations`, which provides tokens and base components. `@stratakit/structures` uses those same tokens for visual consistency.
+
+**MUI as the component foundation.** Rather than building every component from scratch, StrataKit applies a carefully crafted theme to [Material UI](https://mui.com/material-ui/) for generic components, while providing custom structures for patterns specific to construction and infrastructure software.
+
+**InterVariable typography.** StrataKit uses [InterVariable](https://rsms.me/inter/) as its interface font, chosen for its configurability via OpenType features and its readability in dense, complex interfaces.
+
+## Versioning
+
+<Note>
+  StrataKit packages are published as `0.X` versions. In this range, breaking changes are only published in **minor** version bumps (e.g., `0.3` → `0.4`). It is safe to use the `^` caret syntax in your `package.json` to receive patch updates automatically.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/getting-started/quickstart">
+    Install StrataKit and set up your first React app in minutes
+  </Card>
+  <Card title="Fonts" icon="font" href="/getting-started/fonts">
+    Self-host InterVariable for optimal performance and security
+  </Card>
+  <Card title="TypeScript" icon="code" href="/getting-started/typescript">
+    Configure module augmentation for full type safety
+  </Card>
+  <Card title="Migrate from legacy StrataKit" icon="arrows-rotate" href="/getting-started/migration">
+    Move from `@stratakit/bricks` to `@stratakit/mui`
+  </Card>
+</CardGroup>

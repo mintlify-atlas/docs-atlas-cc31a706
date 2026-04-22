@@ -1,0 +1,108 @@
+{
+  "projectType": "frontend",
+  "projectName": "StrataKit",
+  "projectDescription": "Bentley's flagship design system for construction and infrastructure software, providing a MUI theme, design tokens, SVG icons, and specialized React components.",
+  "theme": "willow",
+  "primaryColor": "#040404",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/quickstart",
+              "getting-started/fonts",
+              "getting-started/typescript",
+              "getting-started/migration"
+            ]
+          },
+          {
+            "group": "Foundations",
+            "pages": [
+              "foundations/overview",
+              "foundations/design-tokens",
+              "foundations/icons"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/overview",
+              "components/mui-components",
+              "components/structures"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/page-structure",
+              "guides/accessibility",
+              "guides/bundler-configuration",
+              "guides/contributing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "@stratakit/mui",
+            "pages": [
+              "reference/mui/overview",
+              "reference/mui/root",
+              "reference/mui/icon"
+            ]
+          },
+          {
+            "group": "@stratakit/foundations",
+            "pages": [
+              "reference/foundations/overview",
+              "reference/foundations/root",
+              "reference/foundations/icon"
+            ]
+          },
+          {
+            "group": "@stratakit/structures",
+            "pages": [
+              "reference/structures/overview",
+              "reference/structures/table",
+              "reference/structures/tabs",
+              "reference/structures/tree",
+              "reference/structures/dropdown-menu"
+            ]
+          },
+          {
+            "group": "@stratakit/icons",
+            "pages": [
+              "reference/icons/overview",
+              "reference/icons/usage"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "MUI theme (@stratakit/mui) that applies StrataKit's visual language to all Material UI components",
+    "Design tokens exposed as CSS custom properties for consistent theming across light/dark modes",
+    "Extensive SVG icon library with over 1000 icons optimized for multiple sizes (@stratakit/icons)",
+    "Root component for global theme application with color scheme and density control",
+    "Specialized structures for complex UI patterns (Table, Tabs, Tree, NavigationRail, Dialog)",
+    "Accessibility-first design with WCAG compliance and screen reader support",
+    "Oklab color space tokens for programmatic color composability",
+    "InterVariable font integration with self-hosting support"
+  ],
+  "publicApiSurface": [
+    "@stratakit/mui: Root, Icon",
+    "@stratakit/foundations: Root, Icon, unstable_loadStyles",
+    "@stratakit/structures: Chip, Table, Tabs, DropdownMenu, Tree, unstable_AccordionItem, unstable_Banner, unstable_Dialog, unstable_ErrorRegion, unstable_NavigationList, unstable_NavigationRail, unstable_Popover, unstable_Toolbar",
+    "@stratakit/bricks (maintenance): Button, Checkbox, TextBox, Select, Tooltip, Avatar, Badge, Divider, Field, IconButton, Kbd, Label, Progress, Radio, Skeleton, Spinner, Switch, Text, Anchor, Description",
+    "@stratakit/icons: SVG icon files (e.g. placeholder.svg, settings.svg)"
+  ]
+}

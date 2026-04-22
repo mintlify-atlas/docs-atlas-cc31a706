@@ -1,0 +1,124 @@
+---
+title: "StrataKit Foundations: Root, Tokens, and Icons"
+description: "Learn how @stratakit/foundations provides CSS reset, design tokens as CSS custom properties, and the Root and Icon components that power every StrataKit app."
+---
+
+The `@stratakit/foundations` package is the bedrock of every StrataKit application. It ships a CSS reset and global styles, design tokens exposed as CSS custom properties, the `Root` component that bootstraps theming and fonts, and the `Icon` component that renders SVG sprites from `@stratakit/icons`. If you are already using `@stratakit/mui`, this package is already installed as a dependency — you do not need to add it separately.
+
+## Installation
+
+Install the package with your package manager of choice:
+
+```bash
+npm add @stratakit/foundations
+```
+
+<Note>
+  `@stratakit/foundations` is a direct dependency of `@stratakit/mui`. If your project already uses `@stratakit/mui`, you do not need to install `@stratakit/foundations` explicitly.
+</Note>
+
+## The Root component
+
+`Root` is the entrypoint for all StrataKit theming. Wrap it around your application's top-level component to load styles, inject fonts, and apply the chosen color scheme and density to everything underneath it.
+
+```tsx
+import { Root } from "@stratakit/foundations";
+
+export function App() {
+  return (
+    <Root colorScheme="dark" density="dense">
+      {/* Use StrataKit components here */}
+    </Root>
+  );
+}
+```
+
+`Root` renders a `<div>` that carries data attributes consumed by StrataKit's CSS. It also injects an inline SVG sprite sheet element into `<body>` for icon fallback handling, loads the InterVariable font, and inserts all StrataKit styles into the document (or shadow root).
+
+### Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `colorScheme` | `"light" \| "dark"` | — | **Required.** The color scheme applied to all descendant components. |
+| `density` | `"dense"` | `undefined` | Enables the dense typographic scale, optimized for complex data-heavy interfaces. |
+| `synchronizeColorScheme` | `boolean` | `true` | When `true`, writes `data-color-scheme` to the `<html>` element so the entire page matches the chosen scheme. Set to `false` to isolate StrataKit's styles to only the `Root` subtree. |
+| `unstable_accentColor` | `"aurora" \| "cobalt"` | `"aurora"` | Selects the accent color palette. Use `"cobalt"` for compatibility with older iTwin applications. |
+| `unstable_htmlSanitizer` | `(html: string) => string` | `undefined` | A sanitizer applied when icon SVGs are fetched and inlined. Pass `DOMPurify.sanitize` to enable sanitization. |
+| `rootNode` | `Document \| ShadowRoot` | `document` | Target root node. Set this when rendering `Root` inside shadow DOM or a popout window. |
+
+### Color scheme synchronization
+
+By default, `Root` sets `data-color-scheme` on the `<html>` element so the browser's native color scheme — and any non-StrataKit content on the page — also matches your chosen scheme. To opt out and scope StrataKit's theming strictly to the `Root` subtree, set `synchronizeColorScheme` to `false`:
+
+```tsx
+<Root colorScheme="light" synchronizeColorScheme={false}>
+  {/* Only this subtree uses StrataKit's light tokens */}
+</Root>
+```
+
+### Fonts
+
+StrataKit uses [InterVariable](https://rsms.me/inter/) as its interface font. `Root` checks the document's font list and, if `InterVariable` is not already present, loads it from Inter's CDN as a fallback. For production applications, self-host the font files to avoid relying on a third-party CDN:
+
+```html
+<style>
+  @font-face {
+    font-family: InterVariable;
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/path/to/InterVariable.woff2") format("woff2");
+  }
+
+  @font-face {
+    font-family: InterVariable;
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/path/to/InterVariable-Italic.woff2") format("woff2");
+  }
+</style>
+```
+
+<Tip>
+  Build tools like Vite support `url()` references in CSS and will automatically copy font files into your output directory with hashed file names, enabling safe long-term HTTP caching.
+</Tip>
+
+## The Icon component
+
+The `Icon` component renders SVG icons from `@stratakit/icons` with correct fill, sizing, and accessibility attributes. It uses the SVG `<use>` element to reference symbols from an external `.svg` file.
+
+```tsx
+import { Icon } from "@stratakit/foundations";
+
+const arrowIcon = new URL("@stratakit/icons/arrow.svg", import.meta.url).href;
+
+<Icon href={arrowIcon} />
+<Icon href={`${arrowIcon}#icon-large`} size="large" />
+<Icon href={arrowIcon} alt="Navigate forward" />
+```
+
+By default, `Icon` renders as `aria-hidden` (decorative). Pass the `alt` prop to expose the icon to the accessibility tree with a meaningful label.
+
+## Package exports
+
+`@stratakit/foundations` exports the following public API:
+
+```ts
+export { Icon } from "./Icon.js";
+export { Root } from "./Root.js";
+export { unstable_loadStyles } from "./styles.js";
+```
+
+## Relationship to @stratakit/mui
+
+`@stratakit/foundations` is a dependency of `@stratakit/mui`. The MUI package re-exports `Root` and `Icon`, so you rarely need to import from `@stratakit/foundations` directly when using MUI. The foundations layer exists as a standalone package to support use cases where MUI is not desired — for example, in web components, shadow DOM environments, or packages that need only the token layer.
+
+<CardGroup cols={2}>
+  <Card title="Design tokens" icon="palette" href="/foundations/design-tokens">
+    CSS custom properties for color, typography, and spacing — built on the Oklab color space
+  </Card>
+  <Card title="Icons" icon="image" href="/foundations/icons">
+    Over 1000 SVG icons with multi-resolution symbol support via `@stratakit/icons`
+  </Card>
+</CardGroup>

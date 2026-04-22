@@ -1,0 +1,62 @@
+---
+title: "Configure TypeScript to include @stratakit/mui types"
+description: "Why @stratakit/mui uses module augmentation to extend MUI prop types, and two ways to include types.d.ts so TypeScript picks up the changes."
+---
+
+`@stratakit/mui` modifies the TypeScript types of certain MUI components using [module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#module-augmentation). This technique merges additional declarations into the existing `@mui/material` type definitions — for example, changing default prop values or making previously optional props required. Because these augmentations are in a separate file (`types.d.ts`), TypeScript will not automatically include them unless you explicitly reference the file in your project. Without this step, your editor and compiler will see the original unmodified MUI types instead of the StrataKit-customised versions.
+
+## What types.d.ts contains
+
+The `@stratakit/mui/types.d.ts` file uses TypeScript's module augmentation feature to merge StrataKit-specific type changes into the `@mui/material` module namespace. You do not need to import it in your code — it only needs to be visible to the TypeScript compiler.
+
+## Method 1: Add to tsconfig.json types array
+
+The recommended approach is to add `@stratakit/mui/types.d.ts` to the [`types`](https://www.typescriptlang.org/tsconfig/#types) array in your project's `tsconfig.json`. This tells TypeScript to always include that type declaration file, regardless of whether it is imported anywhere in your source.
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "types": ["@stratakit/mui/types.d.ts"]
+  }
+}
+```
+
+<Note>
+  If you already have a `types` array with other entries (such as `"vite/client"` or `"node"`), append `"@stratakit/mui/types.d.ts"` to the existing array rather than replacing it.
+</Note>
+
+```json tsconfig.json (with existing entries)
+{
+  "compilerOptions": {
+    "types": ["vite/client", "@stratakit/mui/types.d.ts"]
+  }
+}
+```
+
+## Method 2: Triple-slash directive in a declaration file
+
+If your project relies on TypeScript's implicit inclusion of visible `@types` packages and you prefer not to enumerate types explicitly in `tsconfig.json`, you can add a [triple-slash directive](https://www.typescriptlang.org/docs/handbook/triple-slash-directives.html) to any global declaration file in your project.
+
+A common convention is to place this in a file such as `src/env.d.ts`:
+
+```ts src/env.d.ts
+/// <reference types="@stratakit/mui/types.d.ts" />
+```
+
+This has the same effect as the `tsconfig.json` approach — the augmentations become visible to the compiler — but keeps your `tsconfig.json` free of explicit `types` entries.
+
+<Tip>
+  If your project already has a `src/vite-env.d.ts` or `src/env.d.ts` file, add the triple-slash directive there rather than creating a new file.
+</Tip>
+
+## Choosing between the two methods
+
+| | `tsconfig.json` `types` array | Triple-slash directive |
+|---|---|---|
+| Recommended when | You already use the `types` field | You rely on implicit `@types` inclusion |
+| Where to edit | `tsconfig.json` | Any `.d.ts` file in your project |
+| Side effects | Disables implicit `@types` inclusion if not already disabled | None |
+
+<Warning>
+  Setting the `types` array in `tsconfig.json` disables TypeScript's automatic inclusion of all `@types/*` packages. If you add `types` for the first time, make sure to include all other `@types` packages your project depends on — such as `@types/node` or `@types/react` — in the same array.
+</Warning>

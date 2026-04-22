@@ -1,0 +1,88 @@
+---
+title: "@stratakit/icons — Standalone SVG Icon Library"
+description: "Over 1000 standalone SVG icons with symbol elements for standard and large sizes, requiring bundler configuration to serve as external HTTP resources."
+---
+
+`@stratakit/icons` is a standalone SVG icon library for StrataKit. Each icon is distributed as an individual `.svg` file, making it possible to import only the icons your application uses. Each SVG file contains multiple resolutions of the same icon packaged as [`<symbol>`](https://developer.mozilla.org/en-US/docs/Web/SVG/Element/symbol) elements, allowing the icon to render with increasing detail at larger sizes. The package includes over 1000 icons (each icon with two size variants) and is designed to work with the `Icon` component from `@stratakit/mui` or `@stratakit/foundations`, as well as directly via SVG `<use>` elements.
+
+## Installation
+
+<CodeGroup>
+```bash npm
+npm add @stratakit/icons
+```
+```bash yarn
+yarn add @stratakit/icons
+```
+```bash pnpm
+pnpm add @stratakit/icons
+```
+</CodeGroup>
+
+> **Note:** `@stratakit/icons` requires bundler configuration to prevent SVG files from being inlined as Data URIs. If you are building a package that consumes `@stratakit/icons`, consider listing it as a `peerDependency` so that consuming applications can configure their own bundler correctly.
+
+## SVG structure
+
+Each icon file is a self-contained SVG that uses `<symbol>` elements to provide multiple versions of the icon. The supported symbols, identified by their `id` attribute, are:
+
+| Symbol ID | Description |
+|---|---|
+| `icon` | Standard size — used for compact or default icon sizes. |
+| `icon-large` | Large size — more detail and visual weight for larger display sizes. |
+
+These symbols are accessed by appending a hash fragment to the icon URL (e.g. `placeholder.svg#icon` or `placeholder.svg#icon-large`). When no hash is specified, the browser default behavior applies.
+
+## External HTTP resource requirement
+
+Icons must be used as external HTTP resources because of [SVG `<use>` element cross-document restrictions](https://developer.mozilla.org/en-US/docs/Web/SVG/Element/use#usage_notes). Do not inline SVG content directly in your React components. Data URIs and non-HTTP protocols (e.g. `file://`) are supported on a best-effort basis via client-side JavaScript fallback, but HTTP is the recommended approach.
+
+## Bundler configuration
+
+Your bundler must be configured to emit `.svg` files as external assets rather than inlining them. See the [Usage page](/reference/icons/usage) for import patterns, and refer to the sections below for bundler-specific configuration.
+
+### Vite
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  build: {
+    assetsInlineLimit: (filePath) => {
+      if (filePath.endsWith(".svg")) return false;
+      return undefined;
+    },
+  },
+});
+```
+
+### Rsbuild
+
+```ts
+// rsbuild.config.ts
+export default {
+  output: {
+    dataUriLimit: {
+      svg: 0,
+    },
+  },
+};
+```
+
+### esbuild
+
+```ts
+esbuild.build({
+  loader: {
+    ".svg": "file",
+  },
+});
+```
+
+> **Note:** esbuild does not support bundling assets referenced via the `URL` constructor. You may need a plugin to transform `new URL(…, import.meta.url)` expressions into static `import` statements.
+
+## Next steps
+
+<CardGroup cols={1}>
+  <Card title="Usage" href="/reference/icons/usage">
+    Learn the two import methods, how to use icons with the Icon component, and how to reference specific symbol sizes.
+  </Card>
+</CardGroup>

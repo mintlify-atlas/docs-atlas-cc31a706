@@ -1,0 +1,176 @@
+---
+title: "StrataKit Icons: SVG Sprites with Multi-Resolution Symbols"
+description: "Install and use @stratakit/icons — over 1000 SVG icons with #icon and #icon-large symbols, two import methods, and the Icon component or raw SVG use element."
+---
+
+`@stratakit/icons` is a standalone package containing StrataKit's full icon library as individual `.svg` files. Each icon ships with multiple resolutions encoded as SVG `<symbol>` elements within a single file, so you can reference the right detail level for any context — a compact 16px icon in a toolbar, or a richer 24px icon in an empty state — without loading separate assets.
+
+## How icons are structured
+
+Each `.svg` file contains two `<symbol>` elements identified by their `id` attribute:
+
+| Symbol ID | Typical use | Size |
+|-----------|-------------|------|
+| `#icon` | Compact contexts: toolbars, lists, inline labels | 16px |
+| `#icon-large` | Larger contexts: empty states, headings, illustrations | 24px |
+
+Access a specific symbol by appending its hash to the `.svg` URL:
+
+```
+@stratakit/icons/placeholder.svg        → uses #icon by default
+@stratakit/icons/placeholder.svg#icon        → 16px symbol
+@stratakit/icons/placeholder.svg#icon-large  → 24px symbol
+```
+
+When no hash is specified, the `Icon` component defaults to `#icon`.
+
+## Installation
+
+```bash
+npm add @stratakit/icons
+```
+
+<Note>
+  `@stratakit/icons` requires bundler configuration to prevent `.svg` files from being inlined as data URIs. See the [bundler configuration](#bundler-configuration) section below before using icons in a build.
+</Note>
+
+<Tip>
+  If you are building a package (not an application) that uses `@stratakit/icons`, declare it as a `peerDependency` rather than a direct dependency. This lets each consuming application control the version and bundler configuration.
+</Tip>
+
+## Usage
+
+<Steps>
+  <Step title="Import the icon URL">
+    Get a URL to the `.svg` file using one of two import methods. Both resolve to a fully qualified URL that can be passed to the `Icon` component or a `<use>` element.
+
+    <Tabs>
+      <Tab title="Static import">
+        Static imports work with build tools that support asset imports (Vite, Rsbuild, webpack, esbuild with the `file` loader). The bundler copies the `.svg` file into your output directory and returns its public URL.
+
+        ```tsx
+        import svgPlaceholder from "@stratakit/icons/placeholder.svg";
+        ```
+
+        This method is the most reliable in build tool environments and produces a stable, cacheable URL.
+      </Tab>
+      <Tab title="import.meta.url">
+        The `import.meta` approach uses the browser's `URL` constructor to resolve the icon path relative to the current module. It works natively in browsers and in ESM environments.
+
+        ```tsx
+        const svgPlaceholder = new URL(
+          "@stratakit/icons/placeholder.svg",
+          import.meta.url,
+        ).href;
+        ```
+
+        <Note>
+          esbuild does not support bundling assets when using the `URL` constructor. If you are using esbuild, you may need a plugin to transform these into static imports.
+        </Note>
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Render using the Icon component">
+    Pass the resolved URL to the `Icon` component from `@stratakit/foundations` or `@stratakit/mui`. The component handles sizing, accessibility, and the SVG `<use>` reference automatically.
+
+    ```tsx
+    import { Icon } from "@stratakit/mui";
+
+    <Icon href={svgPlaceholder} />
+    ```
+
+    To target a specific symbol, append the hash to the URL:
+
+    ```tsx
+    <Icon href={`${svgPlaceholder}#icon`} />
+    <Icon href={`${svgPlaceholder}#icon-large`} size="large" />
+    ```
+
+    To make an icon semantically meaningful (not decorative), add the `alt` prop:
+
+    ```tsx
+    <Icon href={svgPlaceholder} alt="Placeholder item" />
+    ```
+  </Step>
+
+  <Step title="Or use the SVG use element directly">
+    If you are not using the `Icon` component, you can reference the symbol directly via the `<use>` element in plain SVG:
+
+    ```tsx
+    <svg>
+      <use href={`${svgPlaceholder}#icon`} />
+    </svg>
+
+    <svg>
+      <use href={`${svgPlaceholder}#icon-large`} />
+    </svg>
+    ```
+
+    This gives you full control over the surrounding `<svg>` element's dimensions and styling.
+  </Step>
+</Steps>
+
+<Warning>
+  Always use `@stratakit/icons` as **external HTTP resources**. Do not inline the raw SVG content into your React components. The SVG `<use>` element has [browser restrictions](https://developer.mozilla.org/en-US/docs/Web/SVG/Element/use#usage_notes) that prevent cross-document symbol references when the SVG is inlined. Data URIs and non-HTTP protocols are supported as a fallback via client-side JavaScript fetch, but HTTP URLs are the reliable path.
+</Warning>
+
+## Bundler configuration
+
+Your bundler must be configured to emit `.svg` files as separate assets rather than inlining them as data URIs. Without this, icons will not work correctly.
+
+<Tabs>
+  <Tab title="Vite">
+    Configure `build.assetsInlineLimit` to exclude `.svg` files from inlining:
+
+    ```ts
+    export default defineConfig({
+      // …
+      build: {
+        assetsInlineLimit: (filePath) => {
+          if (filePath.endsWith(".svg")) return false;
+          return undefined;
+        },
+      },
+    });
+    ```
+  </Tab>
+  <Tab title="Rsbuild">
+    Set `output.dataUriLimit` to `0` for SVG files:
+
+    ```ts
+    export default {
+      // …
+      output: {
+        dataUriLimit: {
+          svg: 0,
+        },
+      },
+    };
+    ```
+  </Tab>
+  <Tab title="esbuild">
+    Enable the `file` loader for `.svg` files:
+
+    ```ts
+    esbuild.build({
+      // …
+      loader: {
+        ".svg": "file",
+      },
+    });
+    ```
+
+    <Note>
+      esbuild does not support bundling assets referenced via the `URL` constructor. Use static imports or a plugin that transforms `new URL(…, import.meta.url)` into static imports.
+    </Note>
+  </Tab>
+</Tabs>
+
+## Icon component props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `href` | `string` | — | URL of the `.svg` file, optionally with a `#symbol-id` hash. |
+| `size` | `"regular" \| "large"` | `"regular"` | Physical dimensions of the rendered icon. `"regular"` is 16px, `"large"` is 24px. Does not affect which symbol is loaded — use the hash for that. |
+| `alt` | `string` | — | Alternative text. When provided, the SVG is rendered as `role="img"` and labelled with this string. Omit for decorative icons. |

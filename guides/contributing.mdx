@@ -1,0 +1,136 @@
+---
+title: "Contributing to StrataKit Documentation"
+description: "Step-by-step guide to editing StrataKit docs via GitHub pull requests, component guide structure, markdown syntax, and callout conventions used across the site."
+---
+
+The StrataKit documentation site is a living resource that grows and improves alongside the library itself. You may find information that is missing, unclear, superfluous, or in the wrong place — and that is exactly where you can help. This guide explains how to submit documentation contributions through GitHub, what structure component guides must follow, and the markdown syntax the site uses.
+
+<Warning>
+  Contributions made through other channels or using different software cannot be properly tracked, reviewed, or published. Please follow the process described here.
+</Warning>
+
+## Editing a page
+
+Every page on the StrataKit documentation site has an **✎ Edit page** link at the foot of its content. Clicking it opens an editable view of the page's markdown source on GitHub.
+
+<Steps>
+  <Step title="Make your changes">
+    Edit the markdown source directly in the GitHub interface. If you are unfamiliar with the syntax, refer to the [Markdown help](#markdown-help) section below before making changes.
+  </Step>
+  <Step title="Open the Commit changes dialog">
+    Click the **Commit changes** button in the top-right corner of the GitHub editor.
+  </Step>
+  <Step title="Fill out the Propose changes dialog">
+    Complete each field carefully:
+
+    - **Commit message:** A short, descriptive summary of what you changed.
+    - **Extended description:** Explain your intent — where did the need for this edit come from?
+    - **Commit email:** Use your `bentley.com` email address if it is available as an option.
+    - **New branch name:** Use the format `[your username]/edit/[page-title]`. For a page titled "Getting started", the branch name would be `heydon/edit/getting-started`.
+  </Step>
+  <Step title="Propose the changes">
+    Click **Propose changes** at the foot of the dialog.
+  </Step>
+  <Step title="Open a pull request">
+    On the **Open a pull request** page, review the information you have supplied, then click **Create pull request**.
+  </Step>
+  <Step title="Await review">
+    A member of the StrataKit team will review your pull request. You may be asked questions in the pull request comment stream. Monitor your GitHub notifications so you can respond promptly.
+  </Step>
+</Steps>
+
+## Component guide structure
+
+Consistency in component guides supports both comprehension and navigation. Every component guide must follow this schema:
+
+| Section | Purpose |
+| --- | --- |
+| **Use cases** | Is this, or another, component right for my use case? Compares similar components in a table. |
+| **Usage** | How should I implement this component? With which other components? Begins with a basic example followed by additional cases. |
+| **Configurations** | What options exist for changing appearance and behaviour? Covers variants, tones, and other customisation options. |
+| **Do** | A summary of best practices and opportunities. |
+| **Don't** | Things to avoid for an error-free and accessible implementation. |
+
+<Note>
+  The sections **Use cases** through **Don't** must each use a level 2 heading (`## Use cases`, `## Usage`, and so on). Organise subsections within these using `###` and `####` headings as appropriate.
+</Note>
+
+## Markdown help
+
+The documentation site's content is written in markdown — a minimal formatting syntax that uses special characters to indicate structure. The site uses an extended flavour of markdown with some additional options specific to the Starlight framework.
+
+### Inline text styling
+
+| Style | Output | Syntax |
+| --- | --- | --- |
+| Bold | **bold** | `**bold**` |
+| Italic | _italic_ | `_italic_` |
+| Bold and italic | **_bold italic_** | `**_bold italic_**` |
+| Inline code | `code` | `` `code` `` |
+| Link | [link text](https://bentley.com) | `[link text](https://bentley.com)` |
+
+### Lists
+
+```md
+- First list item
+- Another list item
+- List item number three
+- The final item in the list
+```
+
+### Headings
+
+```md
+# Heading (level 1)
+
+## Heading (level 2)
+
+### Heading (level 3)
+
+#### Heading (level 4)
+```
+
+### Tables
+
+```md
+| Use case                                                                         | [Link](/components/link) | [Button](/components/button) |
+| -------------------------------------------------------------------------------- | ------------------------ | ---------------------------- |
+| Navigating between interface screens or sections                                 | ✅                       | ❌                           |
+| Submitting forms, confirming or cancelling dialogs, creating or deleting content | ❌                       | ✅                           |
+```
+
+### Frontmatter
+
+At the top of each markdown file, a block delimited by `---` markers contains the page's frontmatter — key/value metadata used by the site. For example:
+
+```md
+---
+title: Button
+description: Buttons are used to initiate actions.
+links:
+  muiDocs: https://mui.com/material-ui/react-button/
+  apiReference: https://mui.com/material-ui/api/button/
+---
+```
+
+The most common frontmatter fields are:
+
+- **title:** The main heading for the page.
+- **description:** A short description or strapline displayed below the title.
+- **status:** The current status of a component (see component status documentation for accepted values).
+- **associated:** A list of components that can be combined with the current component.
+- **links:** A list of key/value pairs for external references, such as Figma or MUI documentation URLs.
+
+### Asides (callouts)
+
+Use asides to include notes that do not fit naturally within the main flow of the document. The Starlight framework uses the following syntax:
+
+```md
+:::note[Composition]
+You must use the **Switch** in conjunction with a label. See [Usage](#usage).
+:::
+```
+
+<Warning>
+  If you encounter syntax in a page that is not documented in this guide, do not attempt to use or edit it. If you need to move unfamiliar syntax within a document, move it exactly as it is and in its entirety. Partial edits to unknown syntax are likely to cause errors.
+</Warning>

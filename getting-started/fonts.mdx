@@ -1,0 +1,86 @@
+---
+title: "Self-host the InterVariable font for StrataKit apps"
+description: "Download InterVariable, write the @font-face CSS, let Vite manage hashed asset URLs, and understand the automatic CDN fallback built into Root."
+---
+
+StrataKit uses [InterVariable](https://rsms.me/inter/) as its interface font — a variable-weight font that covers weights 100 through 900 in a single file, including a separate italic variant. The `Root` component provides an automatic CDN fallback so your app renders correctly even without font setup, but self-hosting is strongly recommended for production use. Serving fonts from your own infrastructure avoids third-party CDN outages, removes a potential security surface area, and enables long-lived HTTP caching.
+
+## Why self-host
+
+When `Root` renders, it checks whether `InterVariable` is already registered as a font in the document. If it is not found, it injects a fallback that loads Inter from [Inter's official CDN](https://rsms.me/inter/#faq-cdn). The CDN fallback works out of the box, but it introduces a network dependency on a third-party host at runtime. Self-hosting eliminates that dependency entirely and typically results in faster font loading because your font files can be served from the same origin as your application assets — or from your own CDN with optimal cache headers.
+
+## Download the font files
+
+Download both files from the official Inter website and place them somewhere inside your project's source tree (for example, `src/assets/fonts/`):
+
+- [`InterVariable.woff2`](https://rsms.me/inter/font-files/InterVariable.woff2) — regular (upright) weight range 100–900
+- [`InterVariable-Italic.woff2`](https://rsms.me/inter/font-files/InterVariable-Italic.woff2) — italic weight range 100–900
+
+## Add the @font-face declarations
+
+Include the following CSS in the `<head>` of your HTML document, replacing the placeholder paths with the actual paths to your font files:
+
+```html index.html
+<style>
+  @font-face {
+    font-family: InterVariable;
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/path/to/InterVariable.woff2") format("woff2");
+  }
+
+  @font-face {
+    font-family: InterVariable;
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/path/to/InterVariable-Italic.woff2") format("woff2");
+  }
+</style>
+```
+
+The `font-display: swap` value ensures text remains visible in a system font while InterVariable loads, avoiding invisible-text flashes.
+
+## Using Vite to manage font assets
+
+If you are using Vite, you can take advantage of its [asset URL import](https://vite.dev/guide/assets.html#importing-asset-as-url) feature to let the build tool manage file copying and cache-busting for you. Import each font file as a URL and reference it inside your `@font-face` declaration:
+
+```ts src/fonts.ts
+import interVariableUrl from "./assets/fonts/InterVariable.woff2?url";
+import interVariableItalicUrl from "./assets/fonts/InterVariable-Italic.woff2?url";
+
+const style = document.createElement("style");
+style.textContent = `
+  @font-face {
+    font-family: InterVariable;
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("${interVariableUrl}") format("woff2");
+  }
+
+  @font-face {
+    font-family: InterVariable;
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("${interVariableItalicUrl}") format("woff2");
+  }
+`;
+document.head.appendChild(style);
+```
+
+Vite processes `url()` references in CSS files the same way — the font files are copied into your output directory with content-hashed filenames. These hashed filenames can then be served with aggressive `Cache-Control` headers (for example, `max-age=31536000, immutable`) without breaking font upgrades, because a new font version will always produce a new filename.
+
+<Tip>
+  If you use a CSS file rather than a JavaScript import, place the `@font-face` declarations in a `.css` file that Vite processes, and reference the font files with relative `url()` paths. Vite will resolve and hash them automatically during the build.
+</Tip>
+
+## The automatic CDN fallback
+
+If `Root` detects that `InterVariable` is not loaded in the document at mount time, it adds a stylesheet pointing to Inter's CDN. This means you always get a usable font even during development or in environments where font setup has not been completed yet.
+
+<Note>
+  The CDN fallback is a convenience feature, not a substitute for self-hosting in production. Relying on a third-party CDN introduces availability, latency, and security risks that self-hosting avoids entirely.
+</Note>

@@ -1,0 +1,106 @@
+---
+title: "Accessibility Principles and Practices in StrataKit"
+description: "How StrataKit approaches WCAG compliance, Oklab color contrast, keyboard navigation, ARIA landmarks, screen reader support, and accessible disabled states."
+---
+
+Accessibility is a foundational principle in StrataKit, not an afterthought. Components are designed to meet WCAG standards out of the box, but the applications that use them must also uphold these standards through correct page structure, semantic HTML, and thoughtful interaction design. This guide explains the accessibility model behind StrataKit and the responsibilities that fall to application developers.
+
+## WCAG compliance
+
+StrataKit targets conformance with the [Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/). Components are built with sufficient color contrast, keyboard operability, and screen reader support in mind. Meeting WCAG, however, requires both the component library and the application using it to play their part.
+
+## Color and contrast
+
+StrataKit uses the [Oklab color space](https://bottosson.github.io/posts/oklab/) when computing color values. Oklab is a perceptually uniform color model, meaning equal numerical distances between colors correspond to equal perceived differences — including differences in lightness. This makes it well-suited for generating accessible contrast ratios that hold across different hues without manual adjustment.
+
+<Note>
+  Accessible color contrast is built into the StrataKit token system. Avoid overriding semantic color tokens with custom values, as doing so may break the contrast guarantees the system provides.
+</Note>
+
+## Screen reader support
+
+StrataKit components include ARIA attributes, roles, and labelling conventions that expose their purpose and state to assistive technologies. Application developers must complement this by:
+
+- Providing meaningful text alternatives for all non-text content.
+- Ensuring every interactive element has an accessible name (visible label or `aria-label`).
+- Keeping focus management predictable — particularly after modal dialogs open or close.
+
+### Route announcements in SPAs
+
+In a single-page application, navigating between routes does not trigger a full page reload, so screen readers do not automatically announce the new page. You must ensure the page `<title>` is updated on each route change and supplement it with an [ARIA live region](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live) that announces the change.
+
+```html
+<!-- A live region that announces route changes -->
+<div aria-live="polite" aria-atomic="true" class="sr-only">
+  {currentPageTitle}
+</div>
+```
+
+<Tip>
+  Some router libraries handle route announcements automatically. Next.js, for example, includes built-in route announcement support. Check your router's documentation before implementing a custom solution.
+</Tip>
+
+## Keyboard navigation
+
+All interactive StrataKit components are operable by keyboard. Application developers must preserve this operability by:
+
+- Never suppressing the browser's default focus outline without providing a visible alternative.
+- Maintaining a logical tab order that follows the visual layout.
+- Using `tabindex="-1"` only to receive programmatic focus, never to remove elements from the tab order arbitrarily.
+
+### Skip link
+
+Keyboard users should not have to tab through the full header and navigation on every page to reach the main content. A skip link provides a direct route to the `<main>` element and is required by WCAG.
+
+```html
+<a href="#main">skip to content</a>
+
+<main id="main" tabindex="-1">
+  <!-- primary content -->
+</main>
+```
+
+The skip link is typically visually hidden until it receives keyboard focus. See [Page structure — Skip link](/guides/page-structure) for full implementation details.
+
+## ARIA landmarks
+
+Landmarks help screen reader users understand the overall layout of the page and navigate between regions quickly. Every piece of content must belong to a landmark. The required landmarks for StrataKit applications are: `<main>`, `<header>`, `<nav>` (with unique `aria-label` when multiple are present), `role="search"`, `<aside>`, and `<footer>`.
+
+See [Page structure — Landmarks](/guides/page-structure) for the full landmark reference.
+
+## Accessible disabled states
+
+### In legacy bricks
+
+The `@stratakit/bricks` package supports an `accessibleWhenDisabled` prop on interactive components. When set, the component remains focusable and reachable by keyboard even in its disabled state, allowing users of assistive technology to discover it and understand why it is unavailable.
+
+```tsx
+<Button disabled accessibleWhenDisabled>
+  Save
+</Button>
+```
+
+<Warning>
+  The `accessibleWhenDisabled` prop is **not supported** in the MUI version of StrataKit (`@stratakit/mui`). If your application uses the MUI package, you are responsible for ensuring disabled controls remain accessible through other means, such as wrapping them in a tooltip that explains the disabled state.
+</Warning>
+
+## Dos and don'ts
+
+<CardGroup cols={2}>
+  <Card title="Do" icon="check">
+    - Use semantic HTML elements (`<button>`, `<nav>`, `<main>`) for their intended purposes.
+    - Give every `<nav>` landmark a unique `aria-label` when more than one appears on the page.
+    - Update the page `<title>` on every route change in SPAs and announce it via a live region.
+    - Provide visible focus indicators on all interactive elements.
+    - Include a skip link that targets the `<main>` element.
+    - Use heading elements (`<h1>`–`<h6>`) only to introduce distinct sections of content.
+  </Card>
+  <Card title="Don't" icon="xmark">
+    - Don't override StrataKit color tokens with values that have not been checked for contrast.
+    - Don't use `<div>` or `<span>` for interactive controls that require keyboard operability.
+    - Don't remove focus outlines without providing an equally visible alternative.
+    - Don't place `role="search"` on a `<form>` element — apply it to a containing wrapper instead.
+    - Don't use heading levels for visual size alone; headings must reflect document structure.
+    - Don't rely on `accessibleWhenDisabled` in MUI-based implementations — it is not available there.
+  </Card>
+</CardGroup>

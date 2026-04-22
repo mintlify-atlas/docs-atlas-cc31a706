@@ -1,0 +1,92 @@
+---
+title: "Root — @stratakit/foundations Application Wrapper"
+description: "The foundations Root component injects StrataKit's CSS reset, design tokens, and InterVariable font into the document or shadow root for theming."
+---
+
+`Root` from `@stratakit/foundations` is the foundational application wrapper that bootstraps everything StrataKit needs to function: a `@layer reset` CSS layer, design tokens as CSS custom properties, a portal container for floating elements, and the InterVariable font. It renders a `<div>` element with data attributes that activate the correct color scheme, accent color, and density tokens for all descendent components. When rendered in a standard browser context it targets `document`; when rendered inside a shadow DOM or a popout window you supply the `rootNode` prop to redirect injection to the appropriate context.
+
+## Usage
+
+```tsx
+import { Root } from "@stratakit/foundations";
+
+export function App() {
+  return (
+    <Root colorScheme="dark" density="dense">
+      {/* StrataKit components go here */}
+    </Root>
+  );
+}
+```
+
+## Props
+
+<ParamField path="colorScheme" type='"light" | "dark"' required>
+  The color scheme applied to all components under this `Root`. This value is set as a `data-_sk-color-scheme` attribute on the wrapper element and used to select the correct palette of CSS custom properties. When `synchronizeColorScheme` is `true` (the default), a matching `data-color-scheme` attribute is also applied to the document's `<html>` element (or to the shadow-root host element), which gives the entire page an appropriate background color.
+</ParamField>
+
+<ParamField path="density" type='"dense"'>
+  Controls component spacing density for all components under this `Root`. Currently the only non-default value is `"dense"`, which reduces spacing. When omitted, the default (comfortable) density is used.
+</ParamField>
+
+<ParamField path="synchronizeColorScheme" type="boolean">
+  Whether to propagate the `colorScheme` to the parent document or shadow-root host. When `true` (the default), a `data-color-scheme` attribute is set on `document.documentElement` (or the shadow-root host element), making StrataKit's background and foreground tokens available to the entire page. Set to `false` to isolate StrataKit's CSS variables to only the subtree inside `Root`.
+
+  Defaults to `true`.
+</ParamField>
+
+<ParamField path="unstable_accentColor" type='"aurora" | "cobalt"'>
+  The accent color applied to all components under this `Root`.
+
+  - `"aurora"` — the default green accent.
+  - `"cobalt"` — a blue accent for compatibility with older applications.
+
+  Defaults to `"aurora"`. Marked unstable; may change in future releases.
+</ParamField>
+
+<ParamField path="unstable_htmlSanitizer" type="(html: string) => string">
+  An HTML sanitizer function applied wherever StrataKit creates DOM elements from raw HTML strings (for example when inlining fetched SVG content for the `Icon` sprite-sheet fallback). When omitted, sanitization is skipped. Pass a library like `DOMPurify.sanitize` to enable sanitization:
+
+  ```tsx
+  import DOMPurify from "dompurify";
+  <Root colorScheme="light" unstable_htmlSanitizer={DOMPurify.sanitize}>
+    …
+  </Root>
+  ```
+</ParamField>
+
+<ParamField path="rootNode" type="Document | ShadowRoot">
+  The root node into which styles and fonts are injected. Defaults to `document`. Set this when rendering inside a shadow DOM or a popout window so that CSS is injected into the correct context rather than the main document.
+</ParamField>
+
+<ParamField path="portalContainer" type="React.ReactElement">
+  Allows customization of the portal container element. The portal container is a separate root rendered at the end of the root node that acts as the mount point for all floating/portaled elements (e.g. dropdowns, dialogs). Accepts a `React.ReactElement` to use as the render target.
+</ParamField>
+
+The component also accepts all standard HTML `<div>` attributes (e.g. `className`, `style`, `id`) which are forwarded to the underlying wrapper element.
+
+## Shadow DOM example
+
+```tsx
+import { Root } from "@stratakit/foundations";
+
+function ShadowApp({ shadowRoot }: { shadowRoot: ShadowRoot }) {
+  return (
+    <Root colorScheme="light" rootNode={shadowRoot} synchronizeColorScheme={false}>
+      {/* Styles are injected into the shadow root, not the main document */}
+    </Root>
+  );
+}
+```
+
+## Isolated color scheme example
+
+To prevent StrataKit from setting attributes on `<html>` (useful when only part of a page uses StrataKit):
+
+```tsx
+import { Root } from "@stratakit/foundations";
+
+<Root colorScheme="dark" synchronizeColorScheme={false}>
+  {/* Only this subtree gets the dark-mode tokens */}
+</Root>
+```

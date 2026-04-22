@@ -1,0 +1,149 @@
+---
+title: "Install and configure StrataKit MUI in your React app"
+description: "Step-by-step guide to installing @stratakit/mui and @stratakit/icons, configuring your bundler, wrapping your app with Root, and using icons."
+---
+
+StrataKit provides a MUI-based theme that makes every `@mui/material` component adopt StrataKit's visual language automatically. This guide walks application developers through the complete setup — from installing packages to rendering themed components and icons. If you are building a reusable package (not an application), your host app will usually handle most of these steps for you.
+
+<Steps>
+  <Step title="Install the packages">
+    Install `@stratakit/mui` and `@stratakit/icons` alongside `@mui/material` and its required peer dependencies.
+
+    <CodeGroup>
+      ```bash npm
+      npm add @stratakit/mui @stratakit/icons @mui/material @emotion/react @emotion/styled
+      ```
+      ```bash yarn
+      yarn add @stratakit/mui @stratakit/icons @mui/material @emotion/react @emotion/styled
+      ```
+      ```bash pnpm
+      pnpm add @stratakit/mui @stratakit/icons @mui/material @emotion/react @emotion/styled
+      ```
+    </CodeGroup>
+
+    <Note>
+      `@stratakit/mui` has a direct dependency on `@stratakit/foundations`, so you do not need to install that package separately.
+    </Note>
+  </Step>
+
+  <Step title="Configure your bundler">
+    StrataKit icons are SVG files that must be served as external HTTP resources — they cannot be inlined as data URIs. Configure your bundler to prevent SVG inlining.
+
+    <Tabs>
+      <Tab title="Vite">
+        Configure [`build.assetsInlineLimit`](https://vite.dev/config/build-options.html#build-assetsinlinelimit) to exclude `.svg` files from inlining:
+
+        ```ts vite.config.ts
+        export default defineConfig({
+          build: {
+            assetsInlineLimit: (filePath) => {
+              if (filePath.endsWith(".svg")) return false;
+              return undefined;
+            },
+          },
+        });
+        ```
+      </Tab>
+      <Tab title="Rsbuild">
+        Configure [`output.dataUriLimit`](https://rsbuild.dev/config/output/data-uri-limit) to set the SVG limit to zero:
+
+        ```ts rsbuild.config.ts
+        export default {
+          output: {
+            dataUriLimit: {
+              svg: 0,
+            },
+          },
+        };
+        ```
+      </Tab>
+      <Tab title="esbuild">
+        Enable the [`file` loader](https://esbuild.github.io/content-types/#external-file) for `.svg` files:
+
+        ```ts
+        esbuild.build({
+          loader: {
+            ".svg": "file",
+          },
+        });
+        ```
+
+        <Note>
+          esbuild does not support bundling assets referenced via the `URL` constructor. You may need an additional plugin to transform those into static `import` statements.
+        </Note>
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Set up TypeScript types">
+    `@stratakit/mui` uses module augmentation to modify the props of certain MUI components. You must explicitly include `@stratakit/mui/types.d.ts` so TypeScript picks up these changes.
+
+    Add the file to the `types` array in your `tsconfig.json`:
+
+    ```json tsconfig.json
+    {
+      "compilerOptions": {
+        "types": ["@stratakit/mui/types.d.ts"]
+      }
+    }
+    ```
+
+    See the [TypeScript setup guide](/getting-started/typescript) for an alternative approach using a triple-slash directive.
+  </Step>
+
+  <Step title="Wrap your app with Root">
+    Import `Root` from `@stratakit/mui` and wrap your application's entry point. Pass `colorScheme` as either `"light"` or `"dark"`.
+
+    ```tsx src/App.tsx
+    import { Root } from "@stratakit/mui";
+
+    export function App() {
+      return <Root colorScheme="light">{/* Your app goes here */}</Root>;
+    }
+    ```
+
+    Every `@mui/material` component rendered inside `Root` will automatically use StrataKit's theme.
+
+    <Warning>
+      Do not use MUI's `ThemeProvider`, `StyledEngineProvider`, or `CssBaseline` components directly. `Root` handles all global MUI configuration for you.
+    </Warning>
+  </Step>
+
+  <Step title="Use icons (optional)">
+    Import any `.svg` file from `@stratakit/icons` and pass it to the `Icon` component exported by `@stratakit/mui`.
+
+    ```tsx
+    import { Icon } from "@stratakit/mui";
+    import svgSettings from "@stratakit/icons/settings.svg";
+
+    <Icon href={svgSettings} />;
+    ```
+
+    Each icon SVG contains multiple resolution symbols. You can select a specific symbol by appending a hash:
+
+    ```tsx
+    import svgPlaceholder from "@stratakit/icons/placeholder.svg";
+
+    <Icon href={`${svgPlaceholder}#icon`} />
+    <Icon href={`${svgPlaceholder}#icon-large`} size="large" />
+    ```
+
+    <Warning>
+      Do not use icons from `@mui/icons-material` — they are not compatible with StrataKit.
+    </Warning>
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Self-host fonts" icon="type" href="/getting-started/fonts">
+    Learn how to download and serve InterVariable locally for better performance and reliability.
+  </Card>
+  <Card title="TypeScript setup" icon="code" href="/getting-started/typescript">
+    Understand the module augmentation in `@stratakit/mui` and the two ways to include `types.d.ts`.
+  </Card>
+  <Card title="Migrate from legacy StrataKit" icon="arrow-right-left" href="/getting-started/migration">
+    Replace `@stratakit/bricks` and `@stratakit/foundations` components with their MUI equivalents.
+  </Card>
+</CardGroup>

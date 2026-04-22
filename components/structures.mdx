@@ -1,0 +1,172 @@
+---
+title: "Structures: specialized components for complex UIs"
+description: "The @stratakit/structures package provides medium-sized compound components for complex UI patterns in construction and infrastructure software."
+---
+
+`@stratakit/structures` is a separate package containing medium-sized, specialized components that go beyond what standard MUI components handle out of the box. These structures are built for the interaction complexity typical of construction and infrastructure design software — hierarchical data trees, sortable tables, compound tab systems, and contextual menus. Each structure is a compound component, exposing named subcomponents that you assemble to build the full widget. All structures are built on the StrataKit foundations layer and work alongside the MUI theme.
+
+## Installation
+
+```bash
+npm add @stratakit/structures
+```
+
+## Exported components
+
+The following components are exported from `@stratakit/structures`:
+
+| Export | Status | Description |
+|---|---|---|
+| `Chip` | Stable | Tag and filter chip. |
+| `Table` | Stable | Compound table with HTML and ARIA render modes. |
+| `Tabs` | Stable | Compound tab group with animated active indicator. |
+| `DropdownMenu` | Stable | Action menu with support for submenus, groups, and checkbox items. |
+| `Tree` | Stable | Hierarchical list with keyboard navigation. |
+| `unstable_AccordionItem` | Unstable | Individual accordion section. |
+| `unstable_Banner` | Unstable | Page-level status or informational banner. |
+| `unstable_Dialog` | Unstable | Modal dialog with accessible focus management. |
+| `unstable_ErrorRegion` | Unstable | Bounded error state display region. |
+| `unstable_NavigationList` | Unstable | Vertical navigation list. |
+| `unstable_NavigationRail` | Unstable | Compact icon-based side navigation rail. |
+| `unstable_Popover` | Unstable | Anchored floating content panel. |
+| `unstable_Toolbar` | Unstable | Horizontal action toolbar. |
+
+<Note>
+  The `unstable_` prefix signals early-access status. These components are available for use but are not comprehensively tested and may undergo breaking changes before reaching stable status. Provide feedback when adopting them.
+</Note>
+
+## Basic usage pattern
+
+Every structure follows the same compound component pattern: import the namespace and use its named subcomponents to build the widget.
+
+```tsx
+import { Tabs, Table, DropdownMenu, Tree } from "@stratakit/structures";
+```
+
+## Key components
+
+<CardGroup cols={2}>
+  <Card title="Table" icon="table" href="/reference/structures/table">
+    Renders tabular data using either native HTML table elements or `div`-based ARIA roles. Choose `Table.HtmlTable` or `Table.CustomTable` based on your layout constraints.
+  </Card>
+  <Card title="Tabs" icon="rectangle-history" href="/reference/structures/tabs">
+    A compound tab group with an animated active-tab indicator. Connect tabs to panels via matching `id` and `tabId` props.
+  </Card>
+  <Card title="Tree" icon="sitemap" href="/reference/structures/tree">
+    A hierarchical, keyboard-navigable list implementing the WAI-ARIA tree pattern. Items render as a flat list; hierarchy is conveyed through ARIA attributes.
+  </Card>
+  <Card title="DropdownMenu" icon="list-dropdown" href="/reference/structures/dropdown-menu">
+    An action menu with full support for submenus, grouped items, and checkbox items. Not intended for navigation — use it for actions only.
+  </Card>
+</CardGroup>
+
+## Table
+
+`Table` supports two render strategies for accessibility compatibility in different layout contexts.
+
+```tsx
+import { Table } from "@stratakit/structures";
+
+// Native HTML table elements
+<Table.HtmlTable>
+  <Table.Caption>Project assets</Table.Caption>
+  <Table.Header>
+    <Table.Row>
+      <Table.Cell>Name</Table.Cell>
+      <Table.Cell>Status</Table.Cell>
+    </Table.Row>
+  </Table.Header>
+  <Table.Body>
+    <Table.Row>
+      <Table.Cell>Foundation plan</Table.Cell>
+      <Table.Cell>Active</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.HtmlTable>
+
+// div-based with ARIA roles (for custom layouts)
+<Table.CustomTable>
+  <Table.Caption>Project assets</Table.Caption>
+  <Table.Header>
+    <Table.Row>
+      <Table.Cell>Name</Table.Cell>
+      <Table.Cell>Status</Table.Cell>
+    </Table.Row>
+  </Table.Header>
+  <Table.Body>
+    <Table.Row>
+      <Table.Cell>Foundation plan</Table.Cell>
+      <Table.Cell>Active</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.CustomTable>
+```
+
+`Table.HtmlTable` renders `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, and `<td>`. `Table.CustomTable` renders `<div>` elements with the corresponding WAI-ARIA roles (`role="table"`, `role="row"`, `role="columnheader"`, `role="cell"`).
+
+## Tabs
+
+`Tabs` is a compound component. Connect each `Tabs.Tab` to its `Tabs.TabPanel` using a shared `id` / `tabId` pair.
+
+```tsx
+import { Tabs } from "@stratakit/structures";
+
+<Tabs.Provider>
+  <Tabs.TabList>
+    <Tabs.Tab id="tab-overview">Overview</Tabs.Tab>
+    <Tabs.Tab id="tab-details">Details</Tabs.Tab>
+    <Tabs.Tab id="tab-history">History</Tabs.Tab>
+  </Tabs.TabList>
+
+  <Tabs.TabPanel tabId="tab-overview">Overview content</Tabs.TabPanel>
+  <Tabs.TabPanel tabId="tab-details">Details content</Tabs.TabPanel>
+  <Tabs.TabPanel tabId="tab-history">History content</Tabs.TabPanel>
+</Tabs.Provider>
+```
+
+`Tabs.TabList` accepts a `tone` prop (`"neutral"` | `"accent"`, default `"neutral"`). The active tab indicator animates between tabs using a FLIP technique — respects `prefers-reduced-motion`.
+
+<Warning>
+  `Tabs` is for switching views within a page, not for navigation between routes. Use a navigation component such as `unstable_NavigationList` or `unstable_NavigationRail` for route-level navigation.
+</Warning>
+
+## Tree
+
+`Tree` implements the WAI-ARIA tree pattern using keyboard-navigable composite controls. Items render as a flat list; hierarchy is expressed through ARIA attributes.
+
+```tsx
+import { Tree } from "@stratakit/structures";
+
+<Tree.Root>
+  <Tree.Item label="Site A" aria-level={1} aria-posinset={1} aria-setsize={2} />
+  <Tree.Item label="Building 1" aria-level={2} aria-posinset={1} aria-setsize={1} />
+  <Tree.Item label="Site B" aria-level={1} aria-posinset={2} aria-setsize={2} />
+  <Tree.Item label="Building 2" aria-level={2} aria-posinset={1} aria-setsize={1} />
+</Tree.Root>
+```
+
+## DropdownMenu
+
+`DropdownMenu` is built for action menus, not navigation. It supports submenus, grouped items, and checkbox items.
+
+```tsx
+import { DropdownMenu } from "@stratakit/structures";
+
+<DropdownMenu.Provider>
+  <DropdownMenu.Button>Actions</DropdownMenu.Button>
+
+  <DropdownMenu.Content>
+    <DropdownMenu.Item label="Add" />
+    <DropdownMenu.Item label="Edit" />
+    <DropdownMenu.Item label="Delete" />
+  </DropdownMenu.Content>
+</DropdownMenu.Provider>
+```
+
+Use `DropdownMenu.Group` to organize items under a label, `DropdownMenu.CheckboxItem` for toggleable items, and the `submenu` prop on `DropdownMenu.Item` to nest a `DropdownMenu.Submenu`.
+
+## Migration from `@stratakit/bricks`
+
+<Note>
+  `@stratakit/bricks` is in maintenance mode. If you are migrating away from bricks, note that some basic structures have MUI equivalents. For example, the `Chip` component in `@stratakit/structures` maps to the MUI `Chip` component when theming is sufficient for your use case. Refer to the [migration guide](/getting-started/migration) for a full mapping.
+</Note>

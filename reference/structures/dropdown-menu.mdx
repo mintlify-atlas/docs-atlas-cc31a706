@@ -1,0 +1,311 @@
+---
+title: "DropdownMenu — Composable Floating Action Menu"
+description: "Build dropdown menus with a trigger button, grouped items, checkbox toggles, keyboard shortcuts, and nested submenus using a compound component API."
+---
+
+`DropdownMenu` is a compound component namespace for displaying a floating list of actions anchored to a trigger button. It is built on the WAI-ARIA menu pattern and supports plain action items, checkbox items (for toggleable options), item groups with labels, nested submenus, keyboard shortcuts displayed inline, and icon decorations. The menu portal renders outside the DOM tree to avoid clipping, and it unmounts when closed for performance. `DropdownMenu` is intended for actions only — use a navigation component for page or route navigation.
+
+## Installation
+
+<CodeGroup>
+```bash npm
+npm add @stratakit/structures
+```
+```bash yarn
+yarn add @stratakit/structures
+```
+```bash pnpm
+pnpm add @stratakit/structures
+```
+</CodeGroup>
+
+## Exported members
+
+| Name | Description |
+|---|---|
+| `DropdownMenu.Provider` | State provider managing open/close and placement. |
+| `DropdownMenu.Button` | The trigger button that opens and closes the menu. |
+| `DropdownMenu.Content` | The floating menu panel containing items. |
+| `DropdownMenu.Item` | A single action menu item. |
+| `DropdownMenu.CheckboxItem` | A toggleable checkbox menu item. |
+| `DropdownMenu.Group` | A labeled group of related menu items. |
+| `DropdownMenu.Submenu` | A nested submenu panel, passed into `DropdownMenu.Item` via the `submenu` prop. |
+
+## DropdownMenu.Provider
+
+Manages open state and positioning for the dropdown. All other `DropdownMenu.*` components must be rendered as descendants of this provider.
+
+### Props
+
+<ParamField path="placement" type="string">
+  The preferred placement of the menu relative to the trigger button. Accepts Floating UI placement values such as `"bottom-start"`, `"bottom-end"`, `"right-start"`, etc. The menu will automatically flip if there is insufficient space.
+</ParamField>
+
+<ParamField path="defaultOpen" type="boolean">
+  Whether the menu is open on initial render (uncontrolled).
+</ParamField>
+
+<ParamField path="open" type="boolean">
+  The current open state of the menu. Use together with `setOpen` for controlled usage.
+</ParamField>
+
+<ParamField path="setOpen" type="(open: boolean) => void">
+  Callback fired when the menu's open state changes. Use together with `open` for controlled usage.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Must contain `DropdownMenu.Button` and `DropdownMenu.Content`.
+</ParamField>
+
+## DropdownMenu.Button
+
+The trigger element that opens the dropdown when clicked. By default renders a solid `Button` with a disclosure arrow. The default rendering can be replaced using the `render` prop.
+
+### Props
+
+<ParamField path="render" type="React.ReactElement">
+  A custom element to render as the trigger instead of the default `Button`. Useful for rendering an `IconButton` or any other interactive element as the trigger.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  When `true`, the button is visually disabled but remains keyboard-accessible.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the button element.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  The label content of the default button. Not used when `render` is provided.
+</ParamField>
+
+## DropdownMenu.Content
+
+The floating panel that contains the menu items. Rendered in a portal outside the DOM tree, unmounted when the menu closes.
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the menu panel element.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Should contain `DropdownMenu.Item`, `DropdownMenu.CheckboxItem`, and/or `DropdownMenu.Group` components.
+</ParamField>
+
+## DropdownMenu.Item
+
+A single action item in the menu. Supports optional icons, keyboard shortcut hints, a dot indicator, and a nested submenu.
+
+### Props
+
+<ParamField path="label" type="React.ReactNode" required>
+  The primary text label for the menu item.
+</ParamField>
+
+<ParamField path="icon" type="string | React.JSX.Element">
+  An optional icon displayed before the label. Can be a URL string from `@stratakit/icons` or a JSX element.
+</ParamField>
+
+<ParamField path="shortcuts" type="string">
+  A keyboard shortcut string displayed on the right side of the item. Single keys (e.g. `"S"`) are shown as-is. Multi-key shortcuts use `+` as separator (e.g. `"Control+Enter"`). Recognized modifier and symbol names are rendered as styled `Kbd` elements.
+</ParamField>
+
+<ParamField path="submenu" type="React.ReactNode">
+  A `DropdownMenu.Submenu` component to display as a nested submenu when this item is activated.
+</ParamField>
+
+<ParamField path="unstable_dot" type="string">
+  A small dot indicator shown on the right end of the item. The string value is used as the accessible description for the item. This prop is experimental.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  When `true`, the item is visually disabled but remains keyboard-accessible.
+</ParamField>
+
+<ParamField path="onClick" type="React.MouseEventHandler<HTMLButtonElement>">
+  Click handler for the menu item.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the item element.
+</ParamField>
+
+## DropdownMenu.CheckboxItem
+
+A toggleable checkbox menu item. Supports controlled and uncontrolled checked state via `checked`/`defaultChecked` and `onChange`.
+
+### Props
+
+<ParamField path="name" type="string">
+  The name used to identify the checkbox in a menu store group. Required for checkbox state management.
+</ParamField>
+
+<ParamField path="label" type="React.ReactNode" required>
+  The primary text label for the checkbox item.
+</ParamField>
+
+<ParamField path="icon" type="string | React.JSX.Element">
+  An optional icon displayed before the label.
+</ParamField>
+
+<ParamField path="checked" type="boolean">
+  The current checked state (controlled). Use together with `onChange`.
+</ParamField>
+
+<ParamField path="defaultChecked" type="boolean">
+  The initial checked state (uncontrolled).
+</ParamField>
+
+<ParamField path="onChange" type="(event: React.ChangeEvent) => void">
+  Callback fired when the checked state changes.
+</ParamField>
+
+<ParamField path="value" type="string">
+  The value associated with this checkbox item. Defaults to `"on"` when `defaultChecked` is `true`.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  When `true`, the item is visually disabled but remains keyboard-accessible.
+</ParamField>
+
+## DropdownMenu.Group
+
+A labeled group of related menu items displayed with a visible group label. Items are passed as an array via the `items` prop.
+
+### Props
+
+<ParamField path="label" type="string" required>
+  The text label for the group, displayed above the items.
+</ParamField>
+
+<ParamField path="items" type="React.JSX.Element[]" required>
+  An array of `DropdownMenu.Item` and/or `DropdownMenu.CheckboxItem` elements belonging to this group.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the group element.
+</ParamField>
+
+## DropdownMenu.Submenu
+
+A nested submenu panel passed into the `submenu` prop of a `DropdownMenu.Item`. Renders as a secondary floating menu positioned relative to the parent item.
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the submenu panel element.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Should contain `DropdownMenu.Item`, `DropdownMenu.CheckboxItem`, and/or `DropdownMenu.Group` components.
+</ParamField>
+
+## Usage examples
+
+### Basic dropdown menu
+
+```tsx
+import { DropdownMenu } from "@stratakit/structures";
+
+<DropdownMenu.Provider>
+  <DropdownMenu.Button>Actions</DropdownMenu.Button>
+
+  <DropdownMenu.Content>
+    <DropdownMenu.Item label="Add" />
+    <DropdownMenu.Item label="Edit" />
+    <DropdownMenu.Item label="Delete" />
+  </DropdownMenu.Content>
+</DropdownMenu.Provider>
+```
+
+### Menu with icons and keyboard shortcuts
+
+```tsx
+import { DropdownMenu } from "@stratakit/structures";
+import svgAdd from "@stratakit/icons/add.svg";
+import svgEdit from "@stratakit/icons/edit.svg";
+
+<DropdownMenu.Provider>
+  <DropdownMenu.Button>Edit</DropdownMenu.Button>
+
+  <DropdownMenu.Content>
+    <DropdownMenu.Item label="Add" icon={svgAdd} shortcuts="Control+N" />
+    <DropdownMenu.Item label="Edit" icon={svgEdit} shortcuts="Control+E" />
+  </DropdownMenu.Content>
+</DropdownMenu.Provider>
+```
+
+### Grouped items with checkboxes
+
+```tsx
+import { DropdownMenu } from "@stratakit/structures";
+
+<DropdownMenu.Provider>
+  <DropdownMenu.Button>View</DropdownMenu.Button>
+
+  <DropdownMenu.Content>
+    <DropdownMenu.Group
+      label="Show"
+      items={[
+        <DropdownMenu.CheckboxItem key="grid" name="grid" label="Grid" defaultChecked />,
+        <DropdownMenu.CheckboxItem key="labels" name="labels" label="Labels" />,
+      ]}
+    />
+    <DropdownMenu.Item label="Reset view" />
+  </DropdownMenu.Content>
+</DropdownMenu.Provider>
+```
+
+### Nested submenu
+
+```tsx
+import { DropdownMenu } from "@stratakit/structures";
+
+<DropdownMenu.Provider>
+  <DropdownMenu.Button>More</DropdownMenu.Button>
+
+  <DropdownMenu.Content>
+    <DropdownMenu.Item label="Duplicate" />
+    <DropdownMenu.Item
+      label="Export as"
+      submenu={
+        <DropdownMenu.Submenu>
+          <DropdownMenu.Item label="PDF" />
+          <DropdownMenu.Item label="CSV" />
+          <DropdownMenu.Item label="SVG" />
+        </DropdownMenu.Submenu>
+      }
+    />
+    <DropdownMenu.Item label="Delete" />
+  </DropdownMenu.Content>
+</DropdownMenu.Provider>
+```
+
+### Custom trigger button
+
+Replace the default solid button with an icon-only ghost button:
+
+```tsx
+import { IconButton } from "@stratakit/bricks";
+import { Icon } from "@stratakit/foundations";
+import { DropdownMenu } from "@stratakit/structures";
+import svgMore from "@stratakit/icons/more-horizontal.svg";
+
+<DropdownMenu.Provider>
+  <DropdownMenu.Button
+    render={
+      <IconButton
+        variant="ghost"
+        label="More actions"
+        icon={<Icon href={svgMore} />}
+      />
+    }
+  />
+
+  <DropdownMenu.Content>
+    <DropdownMenu.Item label="Edit" />
+    <DropdownMenu.Item label="Delete" />
+  </DropdownMenu.Content>
+</DropdownMenu.Provider>
+```

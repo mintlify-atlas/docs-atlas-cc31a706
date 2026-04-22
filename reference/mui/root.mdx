@@ -1,0 +1,81 @@
+---
+title: "Root — @stratakit/mui Application Wrapper"
+description: "The Root component from @stratakit/mui wires up MUI's ThemeProvider with the StrataKit theme, applies CSS tokens, and loads fonts for your entire application."
+---
+
+`Root` from `@stratakit/mui` is the single component you place at the top of your application tree. It internally composes MUI's `ThemeProvider` (configured with the StrataKit theme), a custom Emotion cache that wraps all MUI styles in `@layer mui`, and `@stratakit/foundations`' own `Root` to apply the CSS reset, design tokens, and InterVariable font loading. You should wrap your entire app in this component rather than configuring MUI's `ThemeProvider`, `StyledEngineProvider`, or `CssBaseline` yourself—`Root` handles all of that.
+
+## Usage
+
+```tsx
+import { Root } from "@stratakit/mui";
+
+export function App() {
+  return (
+    <Root colorScheme="dark">
+      {/* Use @mui/material components here */}
+    </Root>
+  );
+}
+```
+
+Any `@mui/material` component rendered inside `Root` will automatically use StrataKit's visual language.
+
+<Warning>
+  Do **not** use MUI's `ThemeProvider`, `StyledEngineProvider`, or `CssBaseline` alongside `Root`. The `Root` component manages all global MUI configuration internally; using these components separately will conflict with the StrataKit theme.
+</Warning>
+
+## Props
+
+<ParamField path="colorScheme" type='"light" | "dark"' required>
+  The color scheme to apply to all components under this `Root`. This value is forwarded to MUI's `ThemeProvider` as `defaultMode` and also passed to `@stratakit/foundations`' `Root` to set the CSS custom property tokens for the correct palette.
+</ParamField>
+
+<ParamField path="rootNode" type="Document | ShadowRoot">
+  The root node to which this `Root` is attached. Set this when rendering inside a shadow DOM or a popout window so that styles and fonts are injected into the correct document context. Defaults to `document`.
+</ParamField>
+
+<ParamField path="unstable_accentColor" type='"aurora" | "cobalt"'>
+  The accent color applied to all components under this `Root`.
+
+  - `"aurora"` — the default green accent color.
+  - `"cobalt"` — a blue accent for compatibility with older applications.
+
+  Defaults to `"aurora"`. This prop is marked unstable and may change in a future release.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  The content of your application. Typically this is your top-level component or router.
+</ParamField>
+
+The `Root` component also accepts all standard HTML `<div>` attributes (e.g. `className`, `style`, `id`) which are forwarded to the underlying wrapper element.
+
+## Shadow DOM example
+
+When rendering StrataKit inside a shadow root or popout window, pass the `rootNode` prop so that CSS and fonts are injected into the correct context:
+
+```tsx
+import { Root } from "@stratakit/mui";
+
+function ShadowApp({ shadowRoot }: { shadowRoot: ShadowRoot }) {
+  return (
+    <Root colorScheme="light" rootNode={shadowRoot}>
+      {/* Components rendered inside shadow DOM */}
+    </Root>
+  );
+}
+```
+
+## Accent color example
+
+```tsx
+import { Root } from "@stratakit/mui";
+
+export function App() {
+  return (
+    <Root colorScheme="light" unstable_accentColor="cobalt">
+      {/* Components will use the blue cobalt accent */}
+    </Root>
+  );
+}
+```

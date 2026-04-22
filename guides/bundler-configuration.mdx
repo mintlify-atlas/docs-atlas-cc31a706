@@ -1,0 +1,117 @@
+---
+title: "Bundler Configuration for StrataKit SVG Icons"
+description: "Configure Vite, Rsbuild, or esbuild to serve @stratakit/icons SVG files as external resources, avoiding inline data URI restrictions with SVG use elements."
+---
+
+The `@stratakit/icons` package provides standalone SVG files, each containing multiple resolution variants via `<symbol>` elements. These SVG files are consumed through the SVG `<use>` element, which references an external resource by URL. This imposes a strict requirement: the SVG files must never be inlined as data URIs or embedded directly in your JavaScript bundle. Without the correct bundler configuration, most build tools will automatically inline small SVG files, breaking icon rendering entirely.
+
+## Why SVG files must not be inlined
+
+The SVG [`<use>` element](https://developer.mozilla.org/en-US/docs/Web/SVG/Element/use) fetches the referenced resource from an external URL. When a bundler converts an SVG file into a data URI (e.g., `data:image/svg+xml;base64,...`), the `<use>` element can no longer load its symbols reliably. Data URIs and non-HTTP protocols are supported by `@stratakit/icons` on a best-effort basis using client-side JavaScript, but serving the files as proper HTTP resources is the only fully reliable approach.
+
+<Warning>
+  Do not inline `@stratakit/icons` SVG files directly in your React components. Always import them to obtain a URL and pass that URL to the `Icon` component or the `<use>` element's `href` attribute.
+</Warning>
+
+## Bundler configuration
+
+Select your bundler below for the required configuration change.
+
+<Tabs>
+  <Tab title="Vite">
+    Vite inlines assets below a size threshold by default. Configure [`build.assetsInlineLimit`](https://vite.dev/config/build-options.html#build-assetsinlinelimit) with a function that returns `false` for `.svg` files, preventing them from being inlined regardless of file size.
+
+    ```ts vite.config.ts
+    export default defineConfig({
+      // …
+      build: {
+        assetsInlineLimit: (filePath) => {
+          if (filePath.endsWith(".svg")) return false;
+          return undefined;
+        },
+      },
+    });
+    ```
+
+    Any `.svg` file that does not match the condition falls back to Vite's default behaviour (inlining if below the size threshold). Only SVG files are excluded from inlining.
+  </Tab>
+  <Tab title="Rsbuild">
+    Rsbuild controls inlining via [`output.dataUriLimit`](https://rsbuild.dev/config/output/data-uri-limit). Set the `svg` limit to `0` to ensure SVG files are always emitted as separate files and never converted to data URIs.
+
+    ```ts rsbuild.config.ts
+    export default {
+      // …
+      output: {
+        dataUriLimit: {
+          svg: 0,
+        },
+      },
+    };
+    ```
+
+    A limit of `0` means no SVG file, regardless of size, will be inlined as a data URI.
+  </Tab>
+  <Tab title="esbuild">
+    With esbuild, enable the [`file` loader](https://esbuild.github.io/content-types/#external-file) for `.svg` files. This causes esbuild to copy SVG files to the output directory and replace imports with the resulting file URL.
+
+    ```ts build.ts
+    esbuild.build({
+      // …
+      loader: {
+        ".svg": "file",
+      },
+    });
+    ```
+
+    <Note>
+      esbuild [does not support](https://github.com/evanw/esbuild/issues/795) bundling of assets when using the `URL` constructor. If you import icons using the `new URL("...", import.meta.url)` pattern, you may need an additional plugin to transform those into static `import` statements before esbuild processes them.
+    </Note>
+  </Tab>
+</Tabs>
+
+## Installing the package
+
+Install `@stratakit/icons` using your package manager of choice.
+
+```console
+npm add @stratakit/icons
+```
+
+<Note>
+  If you are building a package (rather than an application) that depends on `@stratakit/icons`, declare it as a peer dependency. This avoids bundling the icons twice and allows the consuming application to own the bundler configuration.
+</Note>
+
+## Importing and using icons
+
+Once bundler configuration is in place, import an icon to obtain its URL and pass it to the `Icon` component from `@stratakit/mui` or `@stratakit/foundations`.
+
+```tsx
+import svgPlaceholder from "@stratakit/icons/placeholder.svg";
+import { Icon } from "@stratakit/mui";
+
+<Icon href={svgPlaceholder} />
+```
+
+Each SVG file contains two symbol variants. Append a hash to select the appropriate one.
+
+```tsx
+// Default size
+<Icon href={`${svgPlaceholder}#icon`} />
+
+// Large size with more detail
+<Icon href={`${svgPlaceholder}#icon-large`} size="large" />
+```
+
+You can also use the SVG sprite directly without the `Icon` component.
+
+```tsx
+<svg>
+  <use href={`${svgPlaceholder}#icon`} />
+</svg>
+```
+
+Alternatively, use the `import.meta` pattern to resolve the URL at runtime. This works in browsers but may not be reliable in all build tools — particularly esbuild without an additional plugin.
+
+```tsx
+const svgPlaceholder = new URL("@stratakit/icons/placeholder.svg", import.meta.url).href;
+```

@@ -1,0 +1,209 @@
+---
+title: "Migrate from legacy StrataKit bricks to @stratakit/mui"
+description: "Gradually replace @stratakit/bricks and @stratakit/foundations with MUI equivalents, using the component mapping table and step-by-step migration guide."
+---
+
+Legacy StrataKit shipped components through `@stratakit/bricks`, `@stratakit/structures`, and `@stratakit/foundations`. The current generation replaces those with a MUI-based implementation — `@stratakit/mui` wraps MUI's Material UI library with the StrataKit theme, so standard `@mui/material` components carry StrataKit's visual language automatically. This guide covers everything you need to move from the legacy packages to the new ones.
+
+<Note>
+  Migration can be done gradually. Both `@stratakit/bricks` and `@stratakit/mui` can coexist in the same project, so you can migrate one component or one route at a time without a big-bang rewrite.
+</Note>
+
+## Migration steps
+
+<Steps>
+  <Step title="Set up StrataKit MUI">
+    Before replacing any components, get the new package installed and configured. Follow the [quickstart guide](/getting-started/quickstart) to:
+
+    - Install `@stratakit/mui`, `@stratakit/icons`, and MUI peer dependencies
+    - Configure your bundler to avoid inlining SVGs
+    - Include `@stratakit/mui/types.d.ts` in TypeScript
+    - Wrap your app entry point with `Root`
+  </Step>
+
+  <Step title="Replace @stratakit/foundations with @stratakit/mui">
+    Switch the `Root` component import from `@stratakit/foundations` to `@stratakit/mui`. The new `Root` handles MUI's `ThemeProvider` in addition to all of the StrataKit global styles, so legacy components nested inside it will continue to work.
+
+    ```diff
+    - import { Root } from "@stratakit/foundations";
+    + import { Root } from "@stratakit/mui";
+    ```
+
+    Do the same for the `Icon` component:
+
+    ```diff
+    - import { Icon } from "@stratakit/foundations";
+    + import { Icon } from "@stratakit/mui";
+    ```
+
+    Icons from `@stratakit/icons` continue to work unchanged with the new `Icon` component.
+
+    Once you have replaced all direct usages of `@stratakit/foundations`, you can remove it:
+
+    <CodeGroup>
+      ```bash npm
+      npm uninstall @stratakit/foundations
+      ```
+      ```bash yarn
+      yarn remove @stratakit/foundations
+      ```
+      ```bash pnpm
+      pnpm remove @stratakit/foundations
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Replace @stratakit/bricks with @mui/material">
+    Replace each component from `@stratakit/bricks` with its MUI counterpart. For example:
+
+    ```diff
+    - import { Button } from "@stratakit/bricks";
+    + import Button from "@mui/material/Button";
+    ```
+
+    Refer to the [component mapping table](#component-mapping) below for a complete list of equivalents and [per-component migration notes](#per-component-notes) for prop changes.
+
+    Once all bricks usage is replaced:
+
+    <CodeGroup>
+      ```bash npm
+      npm uninstall @stratakit/bricks
+      ```
+      ```bash yarn
+      yarn remove @stratakit/bricks
+      ```
+      ```bash pnpm
+      pnpm remove @stratakit/bricks
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Migrate @stratakit/structures components">
+    Three components from `@stratakit/structures` have MUI equivalents: `AccordionItem`, `Banner`, and `Chip`. Replace those imports; all other components from `@stratakit/structures` are not affected and continue to work alongside `@stratakit/mui`.
+
+    ```diff
+    - import { Chip } from "@stratakit/structures";
+    + import Chip from "@mui/material/Chip";
+    ```
+  </Step>
+</Steps>
+
+## Component mapping
+
+Replace legacy StrataKit components with their [MUI counterparts](https://mui.com/material-ui/all-components/).
+
+| Legacy StrataKit component | MUI component |
+|---|---|
+| `AccordionItem` (`@stratakit/structures`) | [`Accordion`](https://mui.com/material-ui/api/accordion/) |
+| `Anchor` (`@stratakit/bricks`) | [`Link`](https://mui.com/material-ui/api/link/) |
+| `Avatar` (`@stratakit/bricks`) | [`Avatar`](https://mui.com/material-ui/api/avatar/) |
+| `Badge` (`@stratakit/bricks`) | [`Badge`](https://mui.com/material-ui/api/badge/) |
+| `Banner` (`@stratakit/structures`) | [`Alert`](https://mui.com/material-ui/api/alert/) |
+| `Button` (`@stratakit/bricks`) | [`Button`](https://mui.com/material-ui/api/button/) |
+| `Checkbox` (`@stratakit/bricks`) | [`Checkbox`](https://mui.com/material-ui/api/checkbox/) |
+| `Chip` (`@stratakit/structures`) | [`Chip`](https://mui.com/material-ui/api/chip/) |
+| `Description` (`@stratakit/bricks`) | [`FormHelperText`](https://mui.com/material-ui/api/form-helper-text/) |
+| `Divider` (`@stratakit/bricks`) | [`Divider`](https://mui.com/material-ui/api/divider/) |
+| `Field` (`@stratakit/bricks`) | [`FormControl`](https://mui.com/material-ui/api/form-control/) |
+| `IconButton` (`@stratakit/bricks`) | [`IconButton`](https://mui.com/material-ui/api/icon-button/) |
+| `Kbd` (`@stratakit/bricks`) | `<kbd>` HTML element |
+| `Label` (`@stratakit/bricks`) | [`FormLabel`](https://mui.com/material-ui/api/form-label/) |
+| `ProgressBar` (`@stratakit/bricks`) | [`LinearProgress`](https://mui.com/material-ui/api/linear-progress/) |
+| `Radio` (`@stratakit/bricks`) | [`Radio`](https://mui.com/material-ui/api/radio/) |
+| `Select` (`@stratakit/bricks`) | [`Select`](https://mui.com/material-ui/api/select/) |
+| `Skeleton` (`@stratakit/bricks`) | [`Skeleton`](https://mui.com/material-ui/api/skeleton/) |
+| `Spinner` (`@stratakit/bricks`) | [`CircularProgress`](https://mui.com/material-ui/api/circular-progress/) |
+| `Switch` (`@stratakit/bricks`) | [`Switch`](https://mui.com/material-ui/api/switch/) |
+| `Text` (`@stratakit/bricks`) | [`Typography`](https://mui.com/material-ui/api/typography/) |
+| `TextBox` (`@stratakit/bricks`) | [`TextField`](https://mui.com/material-ui/api/text-field/) |
+| `Tooltip` (`@stratakit/bricks`) | [`Tooltip`](https://mui.com/material-ui/api/tooltip/) |
+| `VisuallyHidden` (`@stratakit/bricks`) | [`visuallyHidden`](https://mui.com/system/screen-readers/#visually-hidden-elements) CSS utility |
+
+<Tip>
+  After replacing a component, check the per-component notes below for prop renames and removed props specific to that component.
+</Tip>
+
+## Per-component notes
+
+### Button
+
+- Change `tone` prop to `color`: `"neutral"` → `"secondary"`, `"accent"` → `"primary"`
+- Update `variant` values: `"solid"` → `"contained"`, `"outline"` → `"outlined"`, `"ghost"` → `"text"`
+- Use `startIcon` and `endIcon` props to display icons
+
+### Anchor → Link
+
+- Change `tone` prop to `color`: `"neutral"` → `"secondary"`, `"accent"` → `"primary"`
+- The compositional API and external marker are not supported in MUI `Link`
+
+### Banner → Alert
+
+- Change `tone` prop to `severity`: `"neutral"` → `"success"`, `"info"` → `"info"`, `"positive"` → `"success"`, `"attention"` → `"warning"`, `"critical"` → `"error"`
+- Update `variant`: `"outline"` → `"outlined"`
+- Replace `Banner.Label` with `AlertTitle`, `onDismiss` with `onClose`
+
+### Badge
+
+- Change `tone` prop to `color`: `"neutral"` → `"secondary"`, `"accent"` → `"primary"`, `"info"` → `"info"`, `"positive"` → `"success"`, `"attention"` → `"warning"`, `"critical"` → `"error"`
+- Remove `variant` prop — only `"standard"` is supported
+
+### Chip
+
+- Update `variant`: `"outline"` → `"outlined"`, `"solid"` → `"filled"`
+- Change `onDismiss` to `onDelete`
+
+### AccordionItem → Accordion
+
+- `AccordionItem.Root` → `Accordion`
+- `AccordionItem.Header` → `AccordionSummary`
+- `AccordionItem.Content` → `AccordionDetails`
+- `AccordionItem.Label` → `Typography`
+- Remove `AccordionItem.Button` — the button is configured via `AccordionSummary`
+
+### Text → Typography
+
+- Update `variant` values (examples): `"display-lg"` → `"h1"`, `"body-lg"` → `"body1"`, `"caption-lg"` → `"caption"`
+- For heading variants, set the `component` prop to the semantically correct heading element
+
+### Spinner → CircularProgress
+
+- Change `tone` to `color`: `"neutral"` → `"secondary"`, `"accent"` → `"primary"`
+- The `size` prop now accepts pixel values or CSS unit strings instead of named sizes
+
+### IconButton
+
+- Change `icon` prop to `children`
+- Remove `active` prop — use `ToggleButton` for toggle behaviour
+- Remove `dot` prop — wrap in `Badge` to display a badge
+- Remove `variant` prop — only the ghost (text) style is supported
+
+### Checkbox, Radio, Switch
+
+- Wrap with `FormControlLabel` to attach a label to the control
+- For `Radio`, group buttons inside `RadioGroup`
+
+### TextBox → TextField
+
+- Set `label` prop instead of using `Field.Label`
+- Use `helperText` for descriptions and `error` for error state
+- Use `multiline` prop instead of `TextBox.Textarea`
+
+### Tooltip
+
+- Change `content` prop to `title`
+- Change `type="label"` to `describeChild={false}`
+
+### Divider
+
+- Remove `bleed` prop (not supported)
+- Replace `presentational` prop with `render={<div role={undefined} />}`
+
+## Common props
+
+### render prop
+
+Continue using the `render` prop to customise component rendering. It is preferred over MUI's `component` prop where both are available.
+
+### accessibleWhenDisabled prop
+
+The `accessibleWhenDisabled` prop from `@stratakit/foundations` is not supported in MUI components.

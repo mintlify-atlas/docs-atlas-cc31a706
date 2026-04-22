@@ -1,0 +1,74 @@
+---
+title: "@stratakit/foundations — Foundations Package Overview"
+description: "What @stratakit/foundations provides: CSS reset, design tokens as CSS custom properties, and the Root and Icon primitives that power all StrataKit packages."
+---
+
+`@stratakit/foundations` is the base layer of the StrataKit design system. It ships the CSS reset and global styles, all design tokens exposed as CSS custom properties, and the two primitive components—`Root` and `Icon`—that every higher-level StrataKit package (including `@stratakit/mui`) builds on top of. You rarely need to install or interact with this package directly: it is a **direct dependency** of `@stratakit/mui` and is installed automatically when you add that package. If you are building a custom component library on top of StrataKit's foundations without MUI, you can install it standalone.
+
+## What's included
+
+| Export | Description |
+|---|---|
+| `Root` | Application wrapper that injects the CSS reset, design tokens, and fonts into the document or shadow root |
+| `Icon` | SVG icon renderer with built-in sizing, fill, accessibility, and sprite-sheet fallback support |
+| `unstable_loadStyles` | Low-level utility for injecting CSS into a root node (advanced use) |
+
+The package also applies a **CSS cascade layer reset** (`@layer reset`) to normalize browser styles, and loads **InterVariable** (the StrataKit interface font) either from your self-hosted path or as a CDN fallback.
+
+## Installation
+
+`@stratakit/foundations` is automatically installed when you use `@stratakit/mui`. If you need it standalone:
+
+<CodeGroup>
+```bash npm
+npm add @stratakit/foundations
+```
+```bash yarn
+yarn add @stratakit/foundations
+```
+```bash pnpm
+pnpm add @stratakit/foundations
+```
+</CodeGroup>
+
+<Note>
+  If you are already using `@stratakit/mui`, you do **not** need to install `@stratakit/foundations` separately—it is included as a direct dependency.
+</Note>
+
+Peer dependencies:
+
+| Package | Required version |
+|---|---|
+| `react` | `>=18.0.0` (optional) |
+| `react-dom` | `>=18.0.0` (optional) |
+
+## Usage
+
+Wrap your application's entry point in `Root` with the required `colorScheme` prop:
+
+```tsx
+import { Root } from "@stratakit/foundations";
+
+export function App() {
+  return (
+    <Root colorScheme="dark" density="dense">
+      {/* Use StrataKit component packages here */}
+    </Root>
+  );
+}
+```
+
+Once `Root` is in place, all CSS custom property tokens are available to every component in the subtree, and the CSS reset is applied to the document.
+
+## Relationship to `@stratakit/mui`
+
+`@stratakit/foundations` is a **lower-level package**. When you use `@stratakit/mui`, its `Root` component delegates to `@stratakit/foundations`' `Root` internally—applying the CSS reset, tokens, and fonts—before layering MUI's `ThemeProvider` on top. You interact with `@stratakit/foundations` directly only when:
+
+- You are building a custom package on top of StrataKit primitives without MUI.
+- You need standalone access to `Icon` without pulling in the full MUI theme.
+- You are working in an environment where MUI is not used.
+
+## Component pages
+
+- [Root](/reference/foundations/root) — application wrapper props and behavior
+- [Icon](/reference/foundations/icon) — SVG icon renderer props and usage

@@ -1,0 +1,174 @@
+---
+title: "StrataKit Design Tokens: CSS Custom Properties"
+description: "Explore StrataKit's CSS custom properties for color, typography, and spacing — using the Oklab color space for accessible contrast and light/dark theming."
+---
+
+StrataKit's design tokens are CSS custom properties prefixed with `--stratakit-`. They are the single source of truth for every visual decision in the system: color, typography, spacing, and more. Because they are standard CSS custom properties, they cascade normally through the DOM and can be consumed by any stylesheet — whether you are building with React, web components, or plain HTML.
+
+## How tokens are applied
+
+Tokens are injected into the document by the `Root` component. They are scoped using `data-color-scheme` on the `<html>` element (when `synchronizeColorScheme` is `true`) and `data-_sk-color-scheme` on the `Root` div itself. This means light and dark tokens are activated automatically based on the `colorScheme` prop you pass to `Root` — no manual class toggling required.
+
+```css
+/* Light mode tokens are applied when data-color-scheme="light" */
+html:where([data-color-scheme="light"]) {
+  /* --stratakit-* tokens resolve to light palette values */
+}
+
+/* Dark mode tokens are applied when data-color-scheme="dark" */
+html:where([data-color-scheme="dark"]) {
+  /* --stratakit-* tokens resolve to dark palette values */
+}
+```
+
+## Color system
+
+StrataKit's color palette is defined using the [Oklab color space](https://en.wikipedia.org/wiki/Oklab_color_space). Oklab is a perceptually uniform color space designed for wide gamut displays and programmatic color manipulation. It ensures that computed color ramps have consistent perceived lightness across hues — a critical property for accessible UI design.
+
+Semantic color tokens are exposed as `--stratakit-color-*` properties. They resolve to different primitive values in light and dark mode, switching automatically based on the `data-color-scheme` attribute:
+
+```css
+/* Consuming a semantic border token in your own CSS */
+.my-panel {
+  border: 1px solid var(--stratakit-color-border-neutral-base);
+  box-shadow: 0 1px 4px var(--stratakit-color-border-shadow-base);
+}
+```
+
+### Shadow tokens
+
+Two shadow tokens are provided for elevation:
+
+| Token | Light mode | Dark mode |
+|-------|------------|-----------|
+| `--stratakit-color-border-shadow-base` | Maps to neutral border base | Maps to white at 8% opacity |
+| `--stratakit-color-border-shadow-strong` | Maps to black at 12% opacity | Maps to white at 16% opacity |
+
+### Accent color system
+
+StrataKit supports two accent color palettes, selectable via the `unstable_accentColor` prop on `Root`:
+
+- **`"aurora"`** — The default green accent color, preferred for new applications.
+- **`"cobalt"`** — A blue accent color for compatibility with older iTwin applications.
+
+Accent color scales are exposed as internal `--_stratakit-accent-*` tokens ranging from `0` to `900`. When `unstable_accentColor="cobalt"` is set on `Root` (or the `<html>` element carries `data-_sk-accent-color="cobalt"`), the full cobalt scale is activated:
+
+```css
+html:where([data-_sk-accent-color="cobalt"]) {
+  --_stratakit-accent-0:   /* cobalt.0 */;
+  --_stratakit-accent-100: /* cobalt.100 */;
+  --_stratakit-accent-500: /* cobalt.500 */;
+  --_stratakit-accent-900: /* cobalt.900 */;
+}
+```
+
+<Note>
+  The `unstable_accentColor` prop and the `--_stratakit-accent-*` tokens are prefixed with `unstable_` to signal that they may change in future releases. The aurora accent is the stable, recommended default.
+</Note>
+
+## Typography tokens
+
+StrataKit's typographic scale is optimized for readability in dense, data-heavy interfaces. The primary font stack is:
+
+```css
+:root,
+:host {
+  --stratakit-font-family-sans: "InterVariable", "Noto Sans", "Open Sans", sans-serif;
+  --stratakit-font-family-mono: "Geist Mono", "Noto Sans Mono", ui-monospace,
+    "Segoe UI Mono", Consolas, monospace;
+}
+```
+
+InterVariable is a variable font that supports weights from 100 to 900, allowing fine-grained typographic control without loading multiple font files.
+
+### Dense density
+
+When `density="dense"` is passed to `Root`, the typography scale switches to a compact size optimized for information-dense layouts:
+
+```css
+.🥝Root:where([data-_sk-density="dense"]) {
+  /* applies body-sm typography tokens */
+}
+```
+
+### OpenType features
+
+StrataKit configures InterVariable's OpenType character variants and stylesets for interface clarity. Named aliases are available for common alternates:
+
+| Feature alias | Effect |
+|---|---|
+| `alt-1` | Alternate one (`cv01`) |
+| `open-4` | Open four (`cv02`) |
+| `disambiguation` | Disambiguation with zero (`ss02`) |
+| `open-digits` | Open digits (`ss01`) |
+| `round-quotes-and-commas` | Round quotes and commas (`ss03`) |
+
+## Spacing tokens
+
+Spacing tokens follow a 4px base unit grid. All tokens are defined on `html`, `:host`, and `.Root`:
+
+```css
+html,
+:host,
+.🥝Root {
+  --stratakit-space-x05:  2px;
+  --stratakit-space-x1:   4px;
+  --stratakit-space-x2:   8px;
+  --stratakit-space-x3:  12px;
+  --stratakit-space-x4:  16px;
+  --stratakit-space-x5:  20px;
+  --stratakit-space-x6:  24px;
+  --stratakit-space-x7:  28px;
+  --stratakit-space-x8:  32px;
+  --stratakit-space-x9:  36px;
+  --stratakit-space-x10: 40px;
+}
+```
+
+Use these tokens in your own components to stay aligned with StrataKit's spatial rhythm:
+
+```css
+.my-card {
+  padding: var(--stratakit-space-x4);
+  gap: var(--stratakit-space-x2);
+  border-radius: var(--stratakit-space-x1);
+}
+```
+
+## Consuming tokens in CSS
+
+Because all tokens are standard CSS custom properties, you can reference them in any stylesheet that lives within the scope of a `Root` component. Tokens automatically pick up the correct light or dark values based on `data-color-scheme` — no media queries or JavaScript needed.
+
+<Tabs>
+  <Tab title="Color token">
+    ```css
+    .alert {
+      background: var(--stratakit-color-background-warning-subtle);
+      border: 1px solid var(--stratakit-color-border-warning-base);
+      color: var(--stratakit-color-text-warning-default);
+    }
+    ```
+  </Tab>
+  <Tab title="Spacing token">
+    ```css
+    .toolbar {
+      display: flex;
+      gap: var(--stratakit-space-x2);
+      padding-inline: var(--stratakit-space-x4);
+      padding-block: var(--stratakit-space-x3);
+    }
+    ```
+  </Tab>
+  <Tab title="Font token">
+    ```css
+    .code-label {
+      font-family: var(--stratakit-font-family-mono);
+      font-size: 0.75rem;
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Avoid hard-coding color or spacing values in components that are intended to work in both light and dark mode. Always prefer `--stratakit-*` tokens so your components adapt automatically when the color scheme changes.
+</Warning>

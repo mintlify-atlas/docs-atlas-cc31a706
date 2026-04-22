@@ -1,0 +1,101 @@
+---
+title: "@stratakit/mui — MUI Theme Package Overview"
+description: "Everything you need to start using the StrataKit theme for Material UI: installation, peer dependencies, exports, and key setup considerations."
+---
+
+`@stratakit/mui` is the official StrataKit theme adapter for [MUI (Material UI)](https://mui.com/material-ui/). It configures MUI's `ThemeProvider` with StrataKit's visual language—typography, color tokens, density, and component overrides—so that every `@mui/material` component you render automatically inherits the StrataKit design system without any manual theme wiring. The package also re-exports `@stratakit/foundations`' `Icon` component and ships a collection of pre-built icon components drawn from `@stratakit/icons`.
+
+## Installation
+
+Install `@stratakit/mui` alongside its required peer dependencies (`@mui/material`, `react`, and `react-dom`):
+
+<CodeGroup>
+```bash npm
+npm add @stratakit/mui
+```
+```bash yarn
+yarn add @stratakit/mui
+```
+```bash pnpm
+pnpm add @stratakit/mui
+```
+</CodeGroup>
+
+The direct dependencies listed below are bundled as part of `@stratakit/mui` and do **not** need to be installed manually:
+
+| Dependency | Purpose |
+|---|---|
+| `@stratakit/foundations` | CSS reset, design tokens, `Root`, and `Icon` primitives |
+| `@stratakit/icons` | SVG icon assets |
+| `@emotion/react` | CSS-in-JS runtime used by MUI |
+| `@emotion/styled` | Styled-components API for Emotion |
+| `@emotion/cache` | Custom Emotion cache used to isolate styles |
+
+## Peer dependencies
+
+| Package | Required version |
+|---|---|
+| `@mui/material` | `^9.0.0` |
+| `react` | `>=18.0.0` |
+| `react-dom` | `>=18.0.0` |
+
+## Exports
+
+`@stratakit/mui` exposes two components at its public entry point:
+
+- **`Root`** — wraps your application and applies the StrataKit MUI theme via `ThemeProvider`. See the [Root reference](/reference/mui/root).
+- **`Icon`** — renders SVG icons from `@stratakit/icons`, plus a set of named pre-built icon components (`ArrowDownIcon`, `CheckmarkIcon`, `ChevronDownIcon`, and more). See the [Icon reference](/reference/mui/icon).
+
+## Additional setup
+
+### Bundler configuration
+
+`@stratakit/icons` ships raw `.svg` files. Most bundlers inline small assets by default, which breaks the `<use href="…">` approach the `Icon` component relies on. Follow the [bundler configuration guide](https://github.com/iTwin/stratakit/tree/main/packages/icons#bundler-configuration) to ensure `.svg` files are served as external HTTP resources.
+
+### TypeScript module augmentation
+
+`@stratakit/mui` uses [module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#module-augmentation) to adjust default prop types on certain MUI components. Include `@stratakit/mui/types.d.ts` in your project so TypeScript picks these up:
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "types": ["@stratakit/mui/types.d.ts"]
+  }
+}
+```
+
+Alternatively, add a triple-slash directive to a global declaration file (e.g. `src/env.d.ts`):
+
+```ts
+/// <reference types="@stratakit/mui/types.d.ts" />
+```
+
+### Fonts
+
+StrataKit uses **InterVariable** as its interface font. Self-hosting is strongly recommended. Download `InterVariable.woff2` and `InterVariable-Italic.woff2` from [rsms.me/inter](https://rsms.me/inter/) and add the following `@font-face` declarations to your document's `<head>`:
+
+```html
+<style>
+  @font-face {
+    font-family: InterVariable;
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/path/to/InterVariable.woff2") format("woff2");
+  }
+
+  @font-face {
+    font-family: InterVariable;
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/path/to/InterVariable-Italic.woff2") format("woff2");
+  }
+</style>
+```
+
+If `InterVariable` is not detected, `Root` automatically loads it from Inter's CDN as a fallback. Self-hosting is still preferred for security and reliability.
+
+## Relationship to `@stratakit/foundations`
+
+`@stratakit/foundations` is a **direct dependency** of `@stratakit/mui`, so it is installed automatically. You do not need to install `@stratakit/foundations` separately when using `@stratakit/mui`. The MUI `Root` component internally delegates to the foundations `Root` to apply the CSS reset, design tokens, and font loading, then layers MUI's `ThemeProvider` on top with the StrataKit theme.

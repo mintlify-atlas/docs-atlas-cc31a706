@@ -1,0 +1,84 @@
+---
+title: "@stratakit/structures — Specialized UI Components"
+description: "Specialized React component structures for complex infrastructure UI: accessible tables, tab strips, hierarchical trees, dropdown menus, and more."
+---
+
+`@stratakit/structures` provides medium-sized, specialized component structures for complex UI patterns — data tables, tab navigation, hierarchical trees, and dropdown menus — that standard MUI components do not handle out of the box. These components are designed for the specific interaction requirements of construction and infrastructure design software. The package is marked `"use client"` and requires React with bundler support.
+
+## Installation
+
+<CodeGroup>
+```bash npm
+npm add @stratakit/structures
+```
+```bash yarn
+yarn add @stratakit/structures
+```
+```bash pnpm
+pnpm add @stratakit/structures
+```
+</CodeGroup>
+
+## Basic usage
+
+Import the namespaced components you need directly from the package:
+
+```tsx
+import { Table, Tabs, Tree, DropdownMenu, Chip } from "@stratakit/structures";
+```
+
+Each namespace exposes a set of sub-components that compose together. For example:
+
+```tsx
+import { Tabs } from "@stratakit/structures";
+
+<Tabs.Provider>
+  <Tabs.TabList>
+    <Tabs.Tab id="overview">Overview</Tabs.Tab>
+    <Tabs.Tab id="details">Details</Tabs.Tab>
+  </Tabs.TabList>
+  <Tabs.TabPanel tabId="overview">Overview content</Tabs.TabPanel>
+  <Tabs.TabPanel tabId="details">Details content</Tabs.TabPanel>
+</Tabs.Provider>
+```
+
+## Exported components
+
+The following components are exported from `@stratakit/structures`:
+
+| Export | Type | Description |
+|---|---|---|
+| `Chip` | Component | A compact status or category label. |
+| `Table` | Namespace | Accessible data table with HTML and ARIA modes. |
+| `Tabs` | Namespace | Tab strip with content panels. |
+| `Tree` | Namespace | Hierarchical tree with keyboard navigation. |
+| `DropdownMenu` | Namespace | Trigger button and menu with items, groups, and submenus. |
+| `unstable_AccordionItem` | Namespace | Expandable accordion section _(unstable)_. |
+| `unstable_Banner` | Component | Dismissible notification banner _(unstable)_. |
+| `unstable_Dialog` | Namespace | Modal dialog _(unstable)_. |
+| `unstable_ErrorRegion` | Namespace | Structured error display region _(unstable)_. |
+| `unstable_NavigationList` | Namespace | Vertical navigation list _(unstable)_. |
+| `unstable_NavigationRail` | Namespace | Compact side navigation rail _(unstable)_. |
+| `unstable_Popover` | Component | Floating content anchored to a trigger _(unstable)_. |
+| `unstable_Toolbar` | Namespace | Horizontal toolbar with keyboard navigation _(unstable)_. |
+
+## The `unstable_` prefix
+
+Components prefixed with `unstable_` are available for use but their APIs have not yet stabilized. They may receive breaking changes in minor or patch releases without a major version bump. Use them with caution in production, and pin to an exact version if needed. Stable components (`Chip`, `Table`, `Tabs`, `Tree`, `DropdownMenu`) follow semantic versioning.
+
+## Stable component pages
+
+<CardGroup cols={2}>
+  <Card title="Table" href="/reference/structures/table">
+    Render accessible data grids using native HTML elements or ARIA roles.
+  </Card>
+  <Card title="Tabs" href="/reference/structures/tabs">
+    Switch between content panels with an animated, accessible tab strip.
+  </Card>
+  <Card title="Tree" href="/reference/structures/tree">
+    Display hierarchical data with expand/collapse and selection support.
+  </Card>
+  <Card title="DropdownMenu" href="/reference/structures/dropdown-menu">
+    Trigger a floating menu of actions, groups, checkboxes, and submenus.
+  </Card>
+</CardGroup>

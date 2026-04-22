@@ -1,0 +1,74 @@
+---
+title: "StrataKit component system overview"
+description: "A two-tier model — MUI components styled by the StrataKit theme, plus purpose-built structures for construction and infrastructure UIs."
+---
+
+StrataKit's component catalog is built on two complementary tiers. The first tier uses the [Material UI (MUI)](https://mui.com/material-ui/) library for generic, everyday components — buttons, inputs, dialogs, and so on — with the StrataKit MUI theme applied to align everything with StrataKit's visual language. The second tier, `@stratakit/structures`, provides medium-sized, specialized components designed for the specific UI patterns found in construction and infrastructure design software. Together, the two tiers cover the full spectrum from common building blocks to domain-specific complex interactions.
+
+<CardGroup cols={2}>
+  <Card title="MUI components" icon="palette" href="/components/mui-components">
+    All standard MUI components work automatically once `Root` is set up. StrataKit's theme applies styling, typography, icons, and accessibility adjustments.
+  </Card>
+  <Card title="Structures" icon="layer-group" href="/components/structures">
+    Specialized compound components from `@stratakit/structures` — Table, Tabs, Tree, DropdownMenu, and more — built for complex infrastructure UI patterns.
+  </Card>
+</CardGroup>
+
+## How the two tiers work together
+
+When you wrap your application with the `Root` component from `@stratakit/mui`, the StrataKit MUI theme is automatically applied to every MUI component rendered within it. You do not need to re-configure individual components — the theme handles styling, typography, icon replacements, and API adjustments globally.
+
+Structures from `@stratakit/structures` are installed separately and sit on top of the themed MUI foundation. They are used when an MUI component alone cannot satisfy the interaction complexity or accessibility requirements of a given UI pattern.
+
+## What the StrataKit MUI theme does
+
+The theme makes the following categories of changes to MUI components:
+
+1. **Styling** — Visual appearance is aligned with StrataKit's design tokens: spacing, border radii, color roles, elevation, and motion.
+2. **Typography** — StrataKit's principal font is [Inter](https://rsms.me/inter/) (the variable-weight `InterVariable` build), which must be [self-hosted](/getting-started/fonts).
+3. **Icons** — Component icons are replaced with equivalents from the `@stratakit/icons` collection. Do not import icons from `@mui/icons-material`.
+4. **API** — Some props have been adjusted, restricted, or extended to align with StrataKit design and accessibility requirements.
+5. **Structure and behavior** — The markup and interaction behavior of certain components have been modified to meet StrataKit's UX and accessibility standards.
+
+## Component status
+
+Every component page shows a status badge. Check the status before deciding whether to use a component in a production feature.
+
+| Status | Meaning |
+|---|---|
+| **Unstable** | Available for consumption but not comprehensively tested. May undergo breaking changes. Provide feedback as an early adopter. |
+| **Stable** | Established, meets compatibility and accessibility standards. |
+| **Deprecated** | No longer recommended or supported. Remove or replace at your earliest convenience. |
+
+## Component guidance structure
+
+All component pages follow a consistent structure so you can quickly find the information you need:
+
+- **Demo** — A typical implementation using common settings.
+- **Use cases** — A comparison table helping you choose between similar components.
+- **StrataKit MUI modifications** — *(where applicable)* Changes made to bring the MUI component into line with StrataKit.
+- **Examples** — Variants and the contexts to which they are suited.
+- **Do** — Requirements for an efficient and accessible implementation, plus opportunities to improve user experience.
+- **Don't** — Common pitfalls and bad practices to avoid.
+
+<Note>
+  StrataKit docs do not reproduce the entire MUI component API. They show StrataKit-specific guidance as a companion to the [MUI documentation](https://mui.com/material-ui/all-components/). Refer to MUI docs for the full prop reference.
+</Note>
+
+## Choosing between MUI and structures
+
+Use an MUI component when:
+- A standard MUI component satisfies the visual and interaction requirements.
+- You need wide browser support for a common pattern such as a button, checkbox, or text field.
+- You want the simplest possible implementation with full MUI API access.
+
+Use a structure from `@stratakit/structures` when:
+- The UI pattern requires complex state management or compound component composition (e.g., a sortable table, a navigable tree, a multi-panel tab group).
+- The component has domain-specific behaviors for construction or infrastructure contexts.
+- You need full ARIA pattern compliance for a more complex interactive widget.
+
+## A note on `@stratakit/bricks`
+
+<Warning>
+  `@stratakit/bricks` is currently in **maintenance mode**. No new components are being added to the package. Refer to [discussion #1116](https://github.com/iTwin/stratakit/discussions/1116) for context. For new work, use MUI components through the StrataKit theme or components from `@stratakit/structures`.
+</Warning>

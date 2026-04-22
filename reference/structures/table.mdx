@@ -1,0 +1,217 @@
+---
+title: "Table — Dual-Mode Accessible Data Grid Component"
+description: "Render data grids with native HTML table elements or ARIA div roles, with context-aware cell and header rendering shared across both modes."
+---
+
+`Table` is a compound component namespace for rendering structured data grids. It supports two rendering strategies: `Table.HtmlTable` uses native semantic HTML elements (`<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, `<caption>`), while `Table.CustomTable` uses `<div>` elements with the appropriate WAI-ARIA roles (`role="table"`, `role="row"`, `role="columnheader"`, `role="cell"`). The sub-components `Table.Header`, `Table.Body`, `Table.Row`, `Table.Cell`, and `Table.Caption` are shared between both modes — they automatically render the correct element or role based on which root component is used, and whether they appear inside a header region.
+
+## Installation
+
+<CodeGroup>
+```bash npm
+npm add @stratakit/structures
+```
+```bash yarn
+yarn add @stratakit/structures
+```
+```bash pnpm
+pnpm add @stratakit/structures
+```
+</CodeGroup>
+
+## Exported members
+
+| Name | Description |
+|---|---|
+| `Table.HtmlTable` | Root using native `<table>` and descendant HTML elements. |
+| `Table.CustomTable` | Root using `<div role="table">` and descendant ARIA roles. |
+| `Table.Header` | Column header group (`<thead>` or `role="rowgroup"`). |
+| `Table.Body` | Table body container (`<tbody>` or `<div>`). |
+| `Table.Row` | A single row (`<tr>` or `role="row"`). |
+| `Table.Cell` | A single cell — renders as `<th>`/`role="columnheader"` in a header, or `<td>`/`role="cell"` in a body. |
+| `Table.Caption` | An accessible table label (`<caption>` or `role="caption"`). |
+
+## HtmlTable
+
+`Table.HtmlTable` is the root component for tables that should use native HTML elements. All descendant `Table.*` sub-components will automatically render as their corresponding HTML elements.
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the root `<table>` element.
+</ParamField>
+
+<ParamField path="style" type="React.CSSProperties">
+  Inline styles applied to the root `<table>` element.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  The table content — typically `Table.Caption`, `Table.Header`, and `Table.Body`.
+</ParamField>
+
+## CustomTable
+
+`Table.CustomTable` is the root component for tables that use `<div>` elements with WAI-ARIA roles, following the [WAI-ARIA table pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/). Use this when native `<table>` layout is not suitable (e.g. CSS grid-based tables).
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names applied to the root `<div role="table">` element.
+</ParamField>
+
+<ParamField path="style" type="React.CSSProperties">
+  Inline styles applied to the root `<div role="table">` element.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  The table content — typically `Table.Caption`, `Table.Header`, and `Table.Body`.
+</ParamField>
+
+## Table.Header
+
+A container for header rows. Renders as `<thead>` inside `Table.HtmlTable`, or as `<div role="rowgroup">` inside `Table.CustomTable`.
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Should contain one or more `Table.Row` components.
+</ParamField>
+
+## Table.Body
+
+A container for data rows. Renders as `<tbody>` inside `Table.HtmlTable`, or as a plain `<div>` inside `Table.CustomTable`.
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Should contain one or more `Table.Row` components.
+</ParamField>
+
+## Table.Row
+
+A single row in the table. Renders as `<tr>` inside `Table.HtmlTable`, or as `<div role="row">` inside `Table.CustomTable`. Rows containing a checked `Checkbox` are treated as selected.
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Should contain one or more `Table.Cell` components.
+</ParamField>
+
+## Table.Cell
+
+A single cell. Automatically renders as `<th>` (or `role="columnheader"`) when inside a `Table.Header`, or as `<td>` (or `role="cell"`) when inside a `Table.Body`.
+
+### Props
+
+<ParamField path="className" type="string">
+  Additional CSS class names.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  The content of the cell.
+</ParamField>
+
+## Table.Caption
+
+An accessible label for the table. Renders as `<caption>` inside `Table.HtmlTable`, or as `<div role="caption">` (with `aria-labelledby` wired to the `CustomTable` root) inside `Table.CustomTable`. Place it as the first child of the table root.
+
+### Props
+
+<ParamField path="id" type="string">
+  The id applied to the caption element. Auto-generated if not provided. Used by `Table.CustomTable` to wire `aria-labelledby`.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS class names.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  The caption text or content.
+</ParamField>
+
+## Usage examples
+
+### HTML table
+
+```tsx
+import { Table } from "@stratakit/structures";
+
+<Table.HtmlTable>
+  <Table.Caption>Project Assets</Table.Caption>
+
+  <Table.Header>
+    <Table.Row>
+      <Table.Cell>Name</Table.Cell>
+      <Table.Cell>Type</Table.Cell>
+      <Table.Cell>Size</Table.Cell>
+    </Table.Row>
+  </Table.Header>
+
+  <Table.Body>
+    <Table.Row>
+      <Table.Cell>foundation.svg</Table.Cell>
+      <Table.Cell>SVG</Table.Cell>
+      <Table.Cell>4 KB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.Cell>structure.png</Table.Cell>
+      <Table.Cell>PNG</Table.Cell>
+      <Table.Cell>128 KB</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.HtmlTable>
+```
+
+### Custom (ARIA div) table
+
+```tsx
+import { Table } from "@stratakit/structures";
+
+<Table.CustomTable>
+  <Table.Caption>Project Assets</Table.Caption>
+
+  <Table.Header>
+    <Table.Row>
+      <Table.Cell>Name</Table.Cell>
+      <Table.Cell>Type</Table.Cell>
+    </Table.Row>
+  </Table.Header>
+
+  <Table.Body>
+    <Table.Row>
+      <Table.Cell>foundation.svg</Table.Cell>
+      <Table.Cell>SVG</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.CustomTable>
+```
+
+### Row selection with Checkbox
+
+Rows that contain a checked `Checkbox` are automatically marked as selected:
+
+```tsx
+import { Checkbox } from "@stratakit/bricks";
+import { Table } from "@stratakit/structures";
+
+<Table.HtmlTable>
+  <Table.Body>
+    <Table.Row>
+      <Table.Cell><Checkbox /></Table.Cell>
+      <Table.Cell>foundation.svg</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.HtmlTable>
+```

@@ -1,0 +1,95 @@
+---
+title: "Icon & Icon Components — @stratakit/mui"
+description: "The Icon component and named icon exports from @stratakit/mui render SVG icons from @stratakit/icons with correct sizing, fill, and accessibility semantics."
+---
+
+`@stratakit/mui` re-exports the `Icon` component from `@stratakit/foundations` and also provides a collection of pre-built named icon components that wrap specific SVG assets from `@stratakit/icons`. The `Icon` component renders an `<svg>` element that references a symbol inside an external `.svg` sprite, applying StrataKit's sizing and fill tokens automatically. The named icon components (e.g. `ChevronDownIcon`, `DismissIcon`) are thin wrappers that pre-bind an `href` to a specific icon asset—they accept the same props as `Icon` itself.
+
+## Usage
+
+### Using the `Icon` component directly
+
+Import the SVG asset from `@stratakit/icons` and pass its resolved URL to the `href` prop:
+
+```tsx
+import { Icon } from "@stratakit/mui";
+import svgPlaceholder from "@stratakit/icons/placeholder.svg";
+
+<Icon href={svgPlaceholder} />
+```
+
+<Note>
+  `@stratakit/icons` requires bundler configuration to ensure `.svg` files are served as external HTTP resources rather than inlined as data URLs. See the [bundler configuration guide](https://github.com/iTwin/stratakit/tree/main/packages/icons#bundler-configuration).
+</Note>
+
+### Requesting the large symbol variant
+
+Each icon in `@stratakit/icons` contains two symbols: `#icon` (default, 16 px) and `#icon-large` (24 px). Append the hash to the `href` to choose a specific symbol:
+
+```tsx
+import { Icon } from "@stratakit/mui";
+import svgPlaceholder from "@stratakit/icons/placeholder.svg";
+
+<Icon href={`${svgPlaceholder}#icon-large`} size="large" />
+```
+
+### Using a named icon component
+
+Named icon components pre-bind the `href` for you:
+
+```tsx
+import { ChevronDownIcon, DismissIcon } from "@stratakit/mui";
+
+<ChevronDownIcon />
+<DismissIcon size="large" />
+```
+
+### Accessible icons
+
+By default the icon is treated as decorative (`aria-hidden="true"`). Pass the `alt` prop to make it meaningful:
+
+```tsx
+import { Icon } from "@stratakit/mui";
+import svgInfo from "@stratakit/icons/info.svg";
+
+<Icon href={svgInfo} alt="More information" />
+```
+
+## Props
+
+<ParamField path="href" type="string">
+  URL of the `.svg` file, typically imported from `@stratakit/icons`. The URL may include a hash to target a specific symbol inside the file (e.g. `#icon` or `#icon-large`). When no hash is provided, `#icon` is used by default.
+
+  For HTTP/HTTPS URLs, the browser's native `<use href="…">` mechanism is used. For other URL schemes (e.g. bundler-emitted blob or data URLs), the SVG is fetched via JavaScript, its `<symbol>` elements are extracted and stored in an inline sprite sheet rendered by `Root`, and the `<use>` element is rewritten to a same-document fragment reference.
+</ParamField>
+
+<ParamField path="size" type='"regular" | "large"'>
+  Controls the physical dimensions of the icon element. `"regular"` renders at 16 px and `"large"` renders at 24 px. This prop only affects the outer dimensions—not the SVG contents themselves. Defaults to `"regular"`.
+</ParamField>
+
+<ParamField path="alt" type="string">
+  Alternative text describing the icon. When provided, the `<svg>` is given `role="img"` and labelled with this text via `aria-label`. When omitted, the icon is hidden from the accessibility tree with `aria-hidden="true"`.
+</ParamField>
+
+The component also accepts all standard `SVGProps<SVGSVGElement>` attributes (e.g. `className`, `style`) which are forwarded to the underlying `<svg>` element.
+
+## Named icon components
+
+The following pre-built icon components are exported from `@stratakit/mui`. Each accepts the same `size`, `alt`, and SVG props as `Icon`:
+
+| Export | Icon asset |
+|---|---|
+| `ArrowDownIcon` | `arrow-down.svg` |
+| `CaretsUpDownIcon` | `carets-up-down.svg` |
+| `CheckmarkIcon` | `checkmark.svg` |
+| `ChevronDownIcon` | `chevron-down.svg` |
+| `ChevronLeftIcon` | `chevron-left.svg` |
+| `ChevronLeftDoubleIcon` | `chevron-left-double.svg` |
+| `ChevronRightIcon` | `chevron-right.svg` |
+| `ChevronRightDoubleIcon` | `chevron-right-double.svg` |
+| `DismissIcon` | `dismiss.svg` |
+| `DismissCircleIcon` | `dismiss-circle.svg` |
+| `ErrorIcon` | `error.svg` |
+| `InfoIcon` | `info.svg` |
+| `SuccessIcon` | `status-success.svg` |
+| `WarningIcon` | `warning.svg` |
